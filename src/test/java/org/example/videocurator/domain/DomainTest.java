@@ -47,6 +47,40 @@ class DomainTest {
   }
 
   @Test
+  void languageSimilarityIgnoresCaseAndDistinguishesRegions() {
+    var seed = rank("AAAAAAAAAAA", 600, "en-US", 0).video();
+    var same = rank("BBBBBBBBBBB", 600, "EN-us", 0).video();
+    var different = rank("CCCCCCCCCCC", 600, "en-GB", 0).video();
+
+    var ranked = Ranking.videos(seed, List.of(different, same), 2);
+
+    assertEquals(same, ranked.getFirst().video());
+    assertEquals(1.0, ranked.getFirst().components().get("language"));
+    assertEquals(0.0, ranked.getLast().components().get("language"));
+  }
+
+  @Test
+  void matchingInvalidOrUndeterminedLanguageTagsGiveNoSimilarityCredit() {
+    for (String language : List.of("", "en-12", "und", "und-US")) {
+      var seed = rank("AAAAAAAAAAA", 600, language, 0).video();
+      var candidate = rank("BBBBBBBBBBB", 600, language, 0).video();
+      var result = Ranking.videos(seed, List.of(candidate), 1).getFirst();
+
+      assertEquals(0.0, result.components().get("language"), language);
+    }
+  }
+
+  @Test
+  void malformedCandidateDoesNotMatchAValidTagByUnicodeCaseFolding() {
+    var seed = rank("AAAAAAAAAAA", 600, "it", 0).video();
+    var candidate = rank("BBBBBBBBBBB", 600, "\u0130T", 0).video();
+
+    var result = Ranking.videos(seed, List.of(candidate), 1).getFirst();
+
+    assertEquals(0.0, result.components().get("language"));
+  }
+
+  @Test
   void hardConstraintsAndUnknownLanguage() {
     var candidates =
         List.of(

@@ -56,6 +56,8 @@ public final class Ranking {
     candidates.forEach(v -> texts.add(v.text()));
     var vec = vectors(texts);
     var result = new ArrayList<RankedVideo>();
+    String seedLanguage = seed.language();
+    boolean knownSeedLanguage = PlaylistSelector.validLanguageTag(seedLanguage);
     for (int i = 0; i < candidates.size(); i++) {
       Video v = candidates.get(i);
       var a = new HashSet<>(seed.tags());
@@ -65,7 +67,12 @@ public final class Ranking {
       a.retainAll(b);
       double tag = union.isEmpty() ? 0 : (double) a.size() / union.size();
       double category = knownEqual(seed.category(), v.category());
-      double language = knownEqual(seed.language(), v.language());
+      double language =
+          knownSeedLanguage
+                  && seedLanguage.equalsIgnoreCase(v.language())
+                  && PlaylistSelector.validLanguageTag(v.language())
+              ? 1
+              : 0;
       double duration =
           seed.seconds() > 0 && v.seconds() > 0
               ? (double) Math.min(seed.seconds(), v.seconds())
