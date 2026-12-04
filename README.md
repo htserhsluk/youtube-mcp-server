@@ -1,21 +1,20 @@
 # Educational Video Curator MCP
 
-This change brings the Java 21 domain slice of the existing implementation into the repository.
-Its code and unit tests cover YouTube identifier normalization, metadata ranking, and constrained
-playlist selection. The private course documents and local runtime state stay outside the repository.
+The Java 21 server provides YouTube discovery, recommendations, engagement analytics and
+playlist planning over MCP stdio. The fixture mode uses synthetic data and connects to a local
+PostgreSQL database. See [MCP API](docs/mcp-api.md) for tools and response contracts.
 
-## Check this slice
+## Run the fixture server on Windows
 
-Install JDK 21 and set JAVA_HOME. Run the Maven wrapper from the project root:
+Install JDK 21, Docker Desktop with Linux containers, and Python 3. Set JAVA_HOME to the JDK 21
+directory, then run these commands from the project directory:
 
-    ./mvnw -Dspring-boot.repackage.skip=true verify spotless:check
+    .\scripts\start-db.ps1
+    .\scripts\build.ps1
+    python tests/mcp/smoke.py
 
-On Windows use mvnw.cmd with the same arguments. Fixture CI runs this build and a source secret
-scan. The provider, database, MCP application, and full skill and knowledge validation belong to
-later integration changes.
+Run .\scripts\start-mcp.ps1 -Mode fixture as the stdio command configured in your MCP host.
+The fixture smoke test initializes the packaged server and invokes a read-only MCP tool.
 
-The source for this import is the retained integration snapshot in
-[closed PR #4](https://github.com/htserhsluk/youtube-mcp-server/pull/4). The imported files keep
-their license attribution. [Issue #2](https://github.com/htserhsluk/youtube-mcp-server/issues/2)
-tracks ranking and playlist verification. [Issue #3](https://github.com/htserhsluk/youtube-mcp-server/issues/3)
-tracks Windows reproduction and release evidence.
+PR CI uses a disposable database and synthetic fixtures. The source import comes from the
+retained [existing implementation](https://github.com/htserhsluk/youtube-mcp-server/pull/4).

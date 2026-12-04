@@ -10,6 +10,25 @@ jobs:
   fixture:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    env:
+      CURATOR_MODE: fixture
+      DB_JDBC_URL: jdbc:postgresql://127.0.0.1:55432/video_curator
+      DB_USERNAME: curator
+      DB_PASSWORD: fixture-ci-only
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: video_curator
+          POSTGRES_USER: curator
+          POSTGRES_PASSWORD: fixture-ci-only
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U curator -d video_curator"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -18,8 +37,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Build and test with fixtures
-        run: bash mvnw --batch-mode -Dspring-boot.repackage.skip=true verify spotless:check
+      - name: Fixture build, tests and formatting
+        run: bash mvnw --batch-mode verify spotless:check
       - name: Scan checked-out source
         run: |
           version=8.30.1
@@ -32,3 +51,19 @@ jobs:
           tar -xzf "$workdir/$archive" -C "$workdir" gitleaks
           mkdir -p target/evidence
           "$workdir/gitleaks" dir . --config .gitleaks.toml --redact=100 --no-banner --report-format json --report-path target/evidence/ci-gitleaks.json
+      - name: Packaged stdio fixture smoke
+        run: python3 tests/mcp/smoke.py
+      - name: Prepare fixture test summary
+        if: always()
+        run: python3 scripts/maven_test_totals.py --require-complete --output target/evidence/ci-test-summary.json
+      - name: Upload fixture reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: fixture-reports
+          retention-days: 14
+          if-no-files-found: ignore
+          path: |
+            target/evidence/ci-test-summary.json
+            target/evidence/smoke.json
+            target/evidence/ci-gitleaks.json
