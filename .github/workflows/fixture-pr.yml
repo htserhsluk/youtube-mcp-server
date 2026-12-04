@@ -1,0 +1,34 @@
+name: Fixture PR checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build and test the domain slice
+        run: bash mvnw --batch-mode -Dspring-boot.repackage.skip=true verify spotless:check
+      - name: Scan checked-out source
+        run: |
+          version=8.30.1
+          archive="gitleaks_${version}_linux_x64.tar.gz"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v$version"
+          workdir="$(mktemp -d)"
+          curl -fsSL "$base/$archive" -o "$workdir/$archive"
+          printf "%s  %s\n" 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb "$archive" > "$workdir/checksums.txt"
+          (cd "$workdir"; sha256sum --check checksums.txt)
+          tar -xzf "$workdir/$archive" -C "$workdir" gitleaks
+          mkdir -p target/evidence
+          "$workdir/gitleaks" dir . --config .gitleaks.toml --redact=100 --no-banner --report-format json --report-path target/evidence/ci-gitleaks.json
