@@ -53,8 +53,8 @@ jobs:
           "$workdir/gitleaks" dir . --config .gitleaks.toml --redact=100 --no-banner --report-format json --report-path target/evidence/ci-gitleaks.json
       - name: Packaged stdio fixture smoke
         run: python3 tests/mcp/smoke.py
-      - name: Verify offline package policy
-        run: python3 -m unittest discover -s tests/ci -p test_package_policy.py
+      - name: Verify offline package and scheduled probe policies
+        run: python3 -m unittest discover -s tests/ci
       - name: Prepare fixture test summary
         if: always()
         run: python3 scripts/maven_test_totals.py --require-complete --output target/evidence/ci-test-summary.json
