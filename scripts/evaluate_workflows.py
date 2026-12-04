@@ -82,7 +82,14 @@ created=[e for e in calls if e['tool']=='commit_playlist' and e['response'].get(
 record('video-to-playlist','fixture-orchestration-order',positions==sorted(positions) and bool(created),'Maintained SDK trace: overview → similarity → draft → guarded commit. Grant is test-only simulation, not real user consent.')
 record('video-to-playlist','missing-approval',bool(denied),'Actual MCP call returned APPROVAL_REQUIRED; DatabaseIT separately asserts zero provider writes.')
 record('video-to-playlist','truthful-fixture-result',all(e['response']['data'].get('playlistUrl')=='' for e in created),'Successful fixture results contain no fabricated live playlist URL.')
-record('local-check','historical-build-failure','BUILD FAILURE' in (ROOT/'.local/first-tests.log').read_text(),'Actual first failing build retained in ignored local log; no PASS was substituted for it.')
+historical_log = ROOT / '.local/first-tests.log'
+if historical_log.is_file():
+    record('local-check', 'historical-build-failure',
+           'BUILD FAILURE' in historical_log.read_text(encoding='utf-8', errors='replace'),
+           'Checked the retained local build log for the original failure.')
+else:
+    results.append(dict(skill='local-check', case='historical-build-failure', status='PENDING',
+                        evidence='Historical build log unavailable in this checkout.'))
 local=ROOT/'target/evidence/local-check.json'
 if local.exists():
     report=json.loads(local.read_text(encoding='utf-8-sig'))
@@ -93,6 +100,4 @@ output={'evaluationDate':datetime.date.today().isoformat(),'evaluator':'Codex au
 (ROOT/'target/evidence').mkdir(exist_ok=True)
 (ROOT/'target/evidence/skill-evaluations.json').write_text(json.dumps(output,indent=2),encoding='utf-8')
 print(json.dumps(output,indent=2))
-sys.exit(any(r['status']=='FAIL' for r in results))
-
 sys.exit(any(case['status'] != 'PASS' for case in results))
