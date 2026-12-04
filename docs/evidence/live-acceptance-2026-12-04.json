@@ -1,0 +1,41 @@
+{
+  "dateLocal": "2026-12-04",
+  "candidateSha256": "c31f2ec552ba822a96dc30f555687a35f9fc287798d91cf72979b58b094df313",
+  "archiveSha256": "c6ba4416c98e66b8b19ff81767d29665c9dff69a2233c4fa93f204ff1a8dfa0e",
+  "jarSha256": "6ebcc7cb4001569dad155c18b69d317f3a1801359d825b1890b01dc2330d1f6c",
+  "GOOGLE_LIFECYCLE": "Owner completed browser consent. Authorized read and approved write succeeded. Revocation, local data deletion and reauthorization remain outstanding.",
+  "HOST_DEMO": "Desktop demonstrated live overview, quota, seed-based similarity, declined and approved drafts. Desktop committed the approved four-item draft. A separate live read verified order and a human-authorized CLI repair reconciled local status.",
+  "requirements": {
+    "FR-1": "Live public overview and similar videos returned ok.",
+    "FR-2": "Live similar channels returned ok.",
+    "FR-3": "Live personalized recommendations returned ok; no independent relevance labels.",
+    "FR-4": "Live engagement analysis returned ok.",
+    "FR-5": "Human-approved five-video private playlist reached CREATED after ordered readback. Replay on the created draft returned the same playlist ID, same item count and unchanged local write journal."
+  },
+  "topicReview": "All five approved titles concern database normalization or normal forms. Title inspection alone cannot establish teaching quality.",
+  "desktopDeclinedDraft": {
+    "source": "User-supplied Desktop transcript and local PostgreSQL verification",
+    "workflow": "Seed overview, ranked similarity, confirmed constraints, draft revision, human declined before commit",
+    "runtime": "57:51",
+    "shortfall": "2:09",
+    "videoCount": 5,
+    "longestVideo": "20:46",
+    "declaredAudio": "English",
+    "learningSequence": "Missed the requested prerequisite order and omitted the preferred seed",
+    "verifiedLocalState": "PROPOSED",
+    "approvalRows": 0,
+    "writeJournalRows": 0,
+    "remoteIdPresent": false
+  },
+  "desktopApprovedDraft": {
+    "source": "Desktop commit reported by owner, independent live ordered readback, owner-authorized CLI repair, native MCP get_playlist_draft verification",
+    "state": "CREATED",
+    "fixture": false,
+    "confirmedItems": 4,
+    "confirmedSeconds": 686,
+    "orderedReadback": "Matched all four approved IDs",
+    "historicalFailure": "READBACK_MISMATCH",
+    "recovery": "HUMAN_AUTHORIZED",
+    "verification": "Create and all four item journal entries CONFIRMED"
+  }
+}

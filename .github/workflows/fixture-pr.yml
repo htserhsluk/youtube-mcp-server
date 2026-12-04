@@ -1,0 +1,79 @@
+name: Fixture PR checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      CURATOR_MODE: fixture
+      DB_JDBC_URL: jdbc:postgresql://127.0.0.1:55432/video_curator
+      DB_USERNAME: curator
+      DB_PASSWORD: fixture-ci-only
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: video_curator
+          POSTGRES_USER: curator
+          POSTGRES_PASSWORD: fixture-ci-only
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U curator -d video_curator"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Fixture build, tests and formatting
+        run: bash mvnw --batch-mode verify spotless:check
+      - name: Documentation, traceability and skill cases
+        run: |
+          python3 -m venv "$RUNNER_TEMP/curator-quality"
+          source "$RUNNER_TEMP/curator-quality/bin/activate"
+          pip install -r scripts/requirements-quality.txt
+          python scripts/validate_docs.py
+          python scripts/validate_traceability.py
+          python scripts/validate_skills.py
+      - name: Scan checked-out source
+        run: |
+          version=8.30.1
+          archive="gitleaks_${version}_linux_x64.tar.gz"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v$version"
+          workdir="$(mktemp -d)"
+          curl -fsSL "$base/$archive" -o "$workdir/$archive"
+          printf "%s  %s\n" 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb "$archive" > "$workdir/checksums.txt"
+          (cd "$workdir"; sha256sum --check checksums.txt)
+          tar -xzf "$workdir/$archive" -C "$workdir" gitleaks
+          mkdir -p target/evidence
+          "$workdir/gitleaks" dir . --config .gitleaks.toml --redact=100 --no-banner --report-format json --report-path target/evidence/ci-gitleaks.json
+      - name: Packaged stdio fixture smoke
+        run: python3 tests/mcp/smoke.py
+      - name: Offline workflow and packaging guard tests
+        run: python3 -m unittest discover -s tests/ci
+      - name: Prepare fixture test summary
+        if: always()
+        run: python3 scripts/maven_test_totals.py --require-complete --output target/evidence/ci-test-summary.json
+      - name: Upload fixture reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: fixture-reports
+          retention-days: 14
+          if-no-files-found: ignore
+          path: |
+            target/evidence/ci-test-summary.json
+            target/evidence/smoke.json
+            target/evidence/ci-gitleaks.json
