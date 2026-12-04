@@ -16,7 +16,7 @@ Target 42 substantive author commits across the delivery, approximately 14 per o
 
 Each column lists prospective reviewable increments. Combine inseparable changes and use another genuine finding or improvement for the next increment. Acceptance requires a concrete test, correction, result, or personally authored analysis.
 
-| Increment | Kulshresth · #1 | Aksha · #2 | Abhinav · #3 |
+| Increment | Kulshresth - #1 | Aksha - #2 | Abhinav - #3 |
 |---|---|---|---|
 | 1 | Import and scan existing baseline | Establish ranking evaluation seeds and criteria | Record clean Windows environment and prerequisites |
 | 2 | Map baseline trace and record team workflow | Label representative video results with reasoning | Execute build and document reproducibility findings |
