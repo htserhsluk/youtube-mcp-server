@@ -8,19 +8,18 @@ import java.util.regex.Pattern;
 public final class PlaylistSelector {
   public static Selection select(List<RankedVideo> candidates, Constraints c) {
     var chosen = new ArrayList<Video>();
-    var seen = new HashSet<String>();
     var excluded = new TreeMap<String, String>();
     long used = 0;
-    var ranked =
-        candidates.stream()
-            .sorted(
-                Comparator.comparingDouble(RankedVideo::score)
-                    .reversed()
-                    .thenComparing(r -> r.video().id()))
-            .toList();
+    var byId = new LinkedHashMap<String, RankedVideo>();
+    candidates.stream()
+        .sorted(
+            Comparator.comparingDouble(RankedVideo::score)
+                .reversed()
+                .thenComparing(r -> r.video().id()))
+        .forEachOrdered(item -> byId.putIfAbsent(item.video().id(), item));
+    var ranked = List.copyOf(byId.values());
     for (var r : ranked) {
       Video v = r.video();
-      if (!seen.add(v.id())) continue;
       String reason =
           v.seconds() <= 0 || v.seconds() > c.maxVideoSeconds()
               ? "DURATION"
@@ -37,8 +36,6 @@ public final class PlaylistSelector {
     }
     // One bounded one-for-two improvement pass: O(n^3), n <= 50 at the service boundary.
     // This repairs common greedy underfill without an exponential subset search.
-    var byId = new HashMap<String, RankedVideo>();
-    for (var item : ranked) byId.putIfAbsent(item.video().id(), item);
     var chosenIds = new HashSet<String>();
     chosen.forEach(video -> chosenIds.add(video.id()));
     double bestGain = 0;

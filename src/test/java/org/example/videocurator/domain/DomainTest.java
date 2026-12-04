@@ -86,6 +86,22 @@ class DomainTest {
   }
 
   @Test
+  void selectorDoesNotSwapInDuplicateWithConflictingMetadata() {
+    var first = rank("AAAAAAAAAAA", 1200, "en", 1);
+    var valid = rank("BBBBBBBBBBB", 800, "en", .8);
+    var duplicate = rank("BBBBBBBBBBB", 400, "fr", .79);
+    var last = rank("CCCCCCCCCCC", 800, "en", .7);
+
+    var selection =
+        PlaylistSelector.select(
+            List.of(duplicate, last, valid, first), new Constraints("math", 1320, 1320, "en", 5));
+
+    assertEquals(List.of(first.video()), selection.videos());
+    assertEquals(1200, selection.totalSeconds());
+    assertEquals("CAPACITY", selection.exclusions().get(valid.video().id()));
+  }
+
+  @Test
   void textGrammarDoesNotGuessAmbiguousNumbers() {
     assertEquals(
         7200,
