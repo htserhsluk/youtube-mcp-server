@@ -17,7 +17,7 @@
 - [[Obsidian Knowledge Structure]]
 - [[Codex Project Boundaries]]
 
-[SRS](https://github.com/htserhsluk/youtube-mcp-server/blob/9c959c96c819184858aa47f348191a263f7d6eaa/docs/SRS.md)
+[SRS](../docs/SRS.md)
 
 ## Stage reviews
 - [[Stage 1 Review]]

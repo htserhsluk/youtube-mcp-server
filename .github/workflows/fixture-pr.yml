@@ -61,6 +61,7 @@ jobs:
           "$RUNNER_TEMP/curator-quality/bin/python" -m pip install -r scripts/requirements-quality.txt
           "$RUNNER_TEMP/curator-quality/bin/python" scripts/validate_docs.py
           "$RUNNER_TEMP/curator-quality/bin/python" scripts/validate_skills.py
+          "$RUNNER_TEMP/curator-quality/bin/python" scripts/validate_traceability.py
       - name: Prepare fixture test summary
         if: always()
         run: python3 scripts/maven_test_totals.py --require-complete --output target/evidence/ci-test-summary.json

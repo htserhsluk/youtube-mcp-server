@@ -1,0 +1,48 @@
+sequenceDiagram
+ actor Human
+ participant Host
+ participant MCP
+ participant CLI as Local CLI
+ participant DB as PostgreSQL
+ participant Guard as Local approval records
+ participant Google
+ Human->>Host: Natural-language constraints
+ Host->>MCP: plan_playlist_from_text or validated plan_playlist
+ MCP->>DB: Reserve complete planning read budget
+ MCP->>Google: Search and hydrate
+ MCP->>DB: Persist immutable private draft
+ MCP-->>Host: Full proposal and fingerprint
+ Host-->>Human: Display proposal for review
+ Human->>CLI: Inspect proposal and type exact approval
+ CLI->>DB: Lock draft and stage exact-account grant
+ CLI->>Guard: Durably issue exact-draft approval record
+ CLI->>DB: Commit APPROVED state
+ Host->>MCP: commit_playlist(draftId)
+ MCP->>DB: Load account-scoped draft
+ alt Already CREATED
+  MCP-->>Host: Return recorded result
+ else New write attempt
+  MCP->>DB: Reserve complete write and verification budget
+  Note over MCP,DB: Quota refusal leaves the grant unconsumed
+  MCP->>Google: Verify authorized account in live mode
+  MCP->>DB: Lock draft and stage one-use grant consumption
+  MCP->>Guard: Spend exact-draft local record durably
+  MCP->>DB: Commit CREATING state
+  Note over MCP,Guard: Restoring PostgreSQL alone cannot restore spent approval
+  MCP->>DB: Journal playlist creation intent
+  MCP->>Google: Create private playlist
+  MCP->>DB: Confirm journal and store playlist ID together
+  loop Each approved item in order
+   MCP->>DB: Journal item intent
+   MCP->>Google: Insert approved item at its position
+   MCP->>DB: Confirm known item result
+  end
+  MCP->>Google: Read back ordered video IDs
+  alt Exact ordered readback
+   MCP->>DB: Mark CREATED
+   MCP-->>Host: Verified creation outcome
+  else Incomplete or ambiguous outcome
+   MCP->>DB: Persist known outcomes and safe failure state
+   MCP-->>Host: Report incomplete state for local review
+  end
+ end
