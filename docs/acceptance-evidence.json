@@ -120,7 +120,11 @@
       "kind": "external",
       "status": "PENDING",
       "evidence": [],
-      "owner": "M1"
+      "owner": "M1",
+      "partialEvidence": [
+        "https://github.com/htserhsluk/youtube-mcp-server/pull/4"
+      ],
+      "remaining": "On 4 December main required the fixture check on an up-to-date branch and one approval, dismissed stale reviews, and enforced protection for administrators. Verify the reviewed merge and controls at sign-off."
     },
     {
       "id": "TEAM_AUTHORSHIP",
@@ -134,7 +138,11 @@
       "kind": "external",
       "status": "PENDING",
       "evidence": [],
-      "owner": "M3"
+      "owner": "M3",
+      "partialEvidence": [
+        "https://github.com/htserhsluk/youtube-mcp-server/actions/runs/47343813573"
+      ],
+      "remaining": "Fixture PR checks passed on ed5de497. Verify the release candidate run at sign-off."
     },
     {
       "id": "SCHEDULED_LIVE",

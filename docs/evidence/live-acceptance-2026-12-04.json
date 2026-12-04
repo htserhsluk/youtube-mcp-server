@@ -3,7 +3,7 @@
   "candidateSha256": "c31f2ec552ba822a96dc30f555687a35f9fc287798d91cf72979b58b094df313",
   "archiveSha256": "c6ba4416c98e66b8b19ff81767d29665c9dff69a2233c4fa93f204ff1a8dfa0e",
   "jarSha256": "6ebcc7cb4001569dad155c18b69d317f3a1801359d825b1890b01dc2330d1f6c",
-  "GOOGLE_LIFECYCLE": "Owner completed browser consent. Authorized read and approved write succeeded. Revocation, local data deletion and reauthorization remain outstanding.",
+  "GOOGLE_LIFECYCLE": "The owner confirmed remote revocation. After logout the live tool returned AUTH_REQUIRED and the local draft count fell from two to zero. Reauthorization restored access to the same channel. A fresh MCP process returned ok for analyze_my_engagement with fixture=false. The previous process reported AUTH_PROFILE_CHANGED.",
   "HOST_DEMO": "Desktop demonstrated live overview, quota, seed-based similarity, declined and approved drafts. Desktop committed the approved four-item draft. A separate live read verified order and a human-authorized CLI repair reconciled local status.",
   "requirements": {
     "FR-1": "Live public overview and similar videos returned ok.",
