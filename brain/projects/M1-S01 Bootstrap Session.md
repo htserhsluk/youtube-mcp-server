@@ -16,7 +16,7 @@ What failed or remains: initial missing CLI login was resolved by owner browser 
 Human changes/decisions: repository and member branch requested by user; actual peer review pending.
 
 See [[Codex Project Boundaries]] and [[CI Fixture Isolation]]. The durable execution record is
-[Member 1 Day 1](https://github.com/htserhsluk/youtube-mcp-server/blob/9c959c96c819184858aa47f348191a263f7d6eaa/docs/execution/day-01/member-1.md). This note does not claim independent
+[Member 1 Day 1](../../docs/execution/day-01/member-1.md). This note does not claim independent
 human authorship or review. The responsible member must inspect and own the eventual commit.
 
 Bootstrap issue links this session to actual remote work.
