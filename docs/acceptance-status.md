@@ -15,7 +15,7 @@ retention; expanded OAuth/provider/database tests; relevance benchmark; strict s
 quality gates. No Google call is required by ordinary tests.
 
 Final acceptance still requires stage skill-host evidence, review of live behavior and recovery,
-independent Windows reproduction, a scheduled live read, the required peer review, and release
+the original teammate walkthrough, a scheduled live read, the required peer review, and release
 sign-off. See the [acceptance manifest](acceptance-evidence.json) for owners and linked evidence.
 The [manual preflight](https://github.com/htserhsluk/youtube-mcp-server/actions/runs/51088666573) passed on c4647aa with one general attempt and zero searches. The scheduler must still produce its own successful event.
 The [team plan](team-plan.md) describes the stage and release gates.
@@ -28,6 +28,8 @@ The quota ledger estimates project usage and cannot observe other Google clients
 
 Final command: python scripts/release_gate.py --final. PENDING gates must remain pending until actual
 evidence and human review exist. No final date or passing test count overrides those obligations.
+
+See [solo verification](evidence/solo-gates.md) for the owner observations, hosted reproduction and online trace audit.
 
 ## Live progress update â€” 4 November 2026
 

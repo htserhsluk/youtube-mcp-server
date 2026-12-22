@@ -38,6 +38,26 @@ class ProcessTests(unittest.TestCase):
         self.assertIsNotNone(processes[0].poll())
         self.assertNotIn("synthetic", (ROOT / "target/smoke-stderr.txt").read_text())
 
+
+    def test_unreadable_resource_rejected(self):
+        with self.assertRaisesRegex(AssertionError, "resource"):
+            smoke.check_catalog(lambda *_: {"contents": []}, self.catalog())
+
+    def test_prompt_cannot_omit_human_approval(self):
+        def request(_, method, params):
+            if method == "resources/read":
+                return {"contents": [{"uri": params["uri"], "text": "fixture"}]}
+            if method == "prompts/list":
+                return {"prompts": [{"name": "video_to_playlist_guidance"}]}
+            return {"messages": [{"content": {"text": "Proceed immediately"}}]}
+        with self.assertRaisesRegex(AssertionError, "approval"):
+            smoke.check_catalog(request, self.catalog())
+
+    @staticmethod
+    def catalog():
+        return [{"uri": "youtube-intelligence://" + key} for key in
+                ("about", "limitations", "ranking-method", "quota-policy", "playlist-policy")]
+
     def test_missing_tool(self):
         self.reject(MISSING, AssertionError)
 
