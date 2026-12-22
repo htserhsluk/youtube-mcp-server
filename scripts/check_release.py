@@ -56,10 +56,20 @@ def verify_and_extract(archive, destination):
     return len(expected)
 
 
+def archive_digest(archive, expected=None):
+    actual = hashlib.sha256(archive.read_bytes()).hexdigest()
+    if expected is not None and actual != expected.lower():
+        raise ValueError("Archive digest differs from the expected build output")
+    return actual
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
-    archive = parser.parse_args().archive.resolve()
+    parser.add_argument("--expected-sha256", help="Digest from the producing job")
+    args = parser.parse_args()
+    archive = args.archive.resolve()
+    digest = archive_digest(archive, args.expected_sha256)
     (ROOT / "target/evidence").mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="release-probe-", dir=ROOT / "target") as directory:
         destination = Path(directory)
@@ -84,9 +94,10 @@ def main():
         "checkedFiles": count,
         "archive": archive.relative_to(ROOT).as_posix() if archive.is_relative_to(ROOT) else str(archive),
         "candidateSha256": quality["candidateSha256"],
-        "archiveSha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
+        "archiveSha256": digest,
         "launchMethod": "extracted PowerShell fixture launcher",
-        "independentMachine": False,
+        "externalDigestVerified": args.expected_sha256 is not None,
+        "independentMachine": None if args.expected_sha256 else False,
         "protocol": result,
     }
     output = json.dumps(report, indent=2)

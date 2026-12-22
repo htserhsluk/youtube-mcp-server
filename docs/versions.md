@@ -40,4 +40,4 @@ recorded stdio-only applicability decision requiring independent review. See sec
 | Local PostgreSQL image | postgres:16-alpine at postgres@sha256:0cefaabd882e42bcb2a2f3dc56d3ce4770560ba62fd7f197f1a2e008fd5731ab |
 
 The ranking test writes its measured timing and labeled fixture results to
-`target/evidence/ranking-evaluation.json`. Independent reproduction and label review remain open.
+`target/evidence/ranking-evaluation.json`. See [ranking evidence](ranking-review.md) for label review and scope.
