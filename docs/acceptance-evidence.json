@@ -85,7 +85,8 @@
       "owner": "M1",
       "partialEvidence": [
         "docs/live-demo-status-2026-11-04.md",
-        "docs/evidence/live-acceptance-2026-12-04.json"
+        "docs/evidence/live-acceptance-2026-12-04.json",
+        "docs/evidence/solo-acceptance.md"
       ],
       "remaining": "Complete all gate-specific checks and independent review in the updated plan; historical demonstrations alone are insufficient."
     },
@@ -97,7 +98,8 @@
       "owner": "M1",
       "partialEvidence": [
         "docs/live-demo-status-2026-11-04.md",
-        "docs/evidence/live-acceptance-2026-12-04.json"
+        "docs/evidence/live-acceptance-2026-12-04.json",
+        "docs/evidence/solo-acceptance.md"
       ],
       "remaining": "Complete all gate-specific checks and independent review in the updated plan; historical demonstrations alone are insufficient."
     },
@@ -110,7 +112,8 @@
       "partialEvidence": [
         "docs/live-demo-status-2026-11-04.md",
         "docs/evidence/live-acceptance-2026-12-04.json",
-        "docs/evidence/stages/solo-verification/index.md"
+        "docs/evidence/stages/solo-verification/index.md",
+        "docs/evidence/solo-acceptance.md"
       ],
       "remaining": "Complete all gate-specific checks and independent review in the updated plan; historical demonstrations alone are insufficient."
     },
@@ -119,7 +122,10 @@
       "kind": "external",
       "status": "PENDING",
       "evidence": [],
-      "owner": "M3"
+      "owner": "M3",
+      "partialEvidence": [
+        "docs/evidence/solo-acceptance.md"
+      ]
     },
     {
       "id": "HUMAN_REVIEW",
@@ -150,14 +156,16 @@
     {
       "id": "FIXTURE_CI",
       "kind": "external",
-      "status": "PENDING",
-      "evidence": [],
+      "status": "PASS",
+      "evidence": [
+        "https://github.com/htserhsluk/youtube-mcp-server/actions/runs/51091001316",
+        "docs/evidence/solo-acceptance.md"
+      ],
       "owner": "M3",
       "partialEvidence": [
         "https://github.com/htserhsluk/youtube-mcp-server/actions/runs/51086388334",
         "https://github.com/htserhsluk/youtube-mcp-server/actions/runs/51088041212"
-      ],
-      "remaining": "Verify final candidate head and hosted results before signoff."
+      ]
     },
     {
       "id": "SCHEDULED_LIVE",
@@ -182,7 +190,12 @@
       "kind": "external",
       "status": "PENDING",
       "evidence": [],
-      "owner": "M3"
+      "owner": "M3",
+      "partialEvidence": [
+        "docs/oauth-scope-review.md",
+        "docs/privacy.md"
+      ],
+      "remaining": "Resolve derived metrics, deletion and distribution conditions with human review."
     },
     {
       "id": "RELEASE_SIGNOFF",

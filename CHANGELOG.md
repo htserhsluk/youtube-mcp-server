@@ -16,3 +16,6 @@ Changes are grouped by behavior. The review archive is not a tagged release.
 - [PR 29](https://github.com/htserhsluk/youtube-mcp-server/pull/29) permits the read-only preflight on main.
 - [PR 30](https://github.com/htserhsluk/youtube-mcp-server/pull/30) refreshes the requirement matrix, case evidence, stage
   retrospectives and handoff records. Independent and historical gates remain visible.
+
+- [PR 31](https://github.com/htserhsluk/youtube-mcp-server/pull/31) added a clean Windows build and PowerShell smoke test.
+- Added separate OAuth setup guidance, a privacy notice and sanitized live evidence.

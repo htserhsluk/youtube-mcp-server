@@ -50,3 +50,8 @@ Live credentials require Windows. Public HTTP, watch history and transcript scra
 Ordinary PR checks use synthetic fixtures. A separate main-only workflow checks one read with
 dedicated authorization. Run `python scripts/release_gate.py --final` after local packaging
 to see what still requires evidence.
+
+## Before live use
+
+Read the [privacy notice](docs/privacy.md), [Google setup](docs/google-cloud-setup.md) and
+[distribution limits](docs/oauth-scope-review.md). See the [Windows and live evidence](docs/evidence/solo-acceptance.md).

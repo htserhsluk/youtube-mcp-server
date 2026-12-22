@@ -1,7 +1,6 @@
-# Live Google setup — pending user action
+# Google authorization
 
-No Google project or credentials were available during implementation. Fixture tests cannot complete
-this acceptance gate. Do these steps yourself locally; never paste credentials into chat or notes.
+Read the [privacy and access notice](privacy.md) before enabling live mode.
 
 1. In one Google Cloud project enable **YouTube Data API v3**. Do not create extra projects for quota.
 2. Configure the OAuth consent application and add your dedicated demo account as a test user where
@@ -40,8 +39,7 @@ Type the complete displayed approval fingerprint yourself. Approval alone does n
 the host then invokes commit_playlist. Live writes are not performed by setup or tests automatically.
 Record the actual result and quota cost in a sanitized demo report only after success.
 
-Disconnect with `admin.ps1 -Mode live auth logout` (interactive confirmation). This revokes the
-credential and deletes local drafts. `delete-data` deletes local account data while retaining the grant;
+Disconnect with `admin.ps1 -Mode live auth logout` (interactive confirmation). This requests revocation and removes local credentials and accessible account drafts. `delete-data` deletes local account data while retaining the grant;
 it does not delete remote playlists. `cleanup` removes expired uncommitted proposals.
 
 Official references: [desktop OAuth](https://developers.google.com/identity/protocols/oauth2/native-app),
@@ -52,6 +50,15 @@ Official references: [desktop OAuth](https://developers.google.com/identity/prot
 
 Logout attempts local removal even when Google revocation fails. The command reports local removal and remote revocation separately and exits with code 1 if revocation remains unconfirmed. Restart running MCP after login/logout. For unreadable vaults use interactive delete-account-data with the exact channel ID. Do not send client JSON or tokens to any agent. The 16-day plan schedules Google setup early; GitHub credentials do not authorize Google consent.
 
-## Current local setup update — 4 November 2026
+## Separate interactive and scheduled clients
 
-The original workstation has completed Google consent and live Codex tool demonstrations. Read [current live evidence](live-demo-status-2026-11-04.md) for scope and remaining checks. The local Desktop client file is now in the workspace parent as desktop-client.json; exclude it from every Git import and handover archive. Historical pending-setup instructions above remain useful for new machines, but do not describe the completed setup on this workstation.
+Use two distinct Desktop clients within the same Google Cloud project. Curator Interactive
+is the local Windows client for personal discovery and approved writes. Select its downloaded
+JSON explicitly when setting GOOGLE_CLIENT_FILE. Do not assume an older desktop-client.json
+belongs to this project. A 403 on a different app name means the client and tester list
+need checking before consenting. Never disable the test-user restriction to fix a mismatch.
+
+The [dedicated scheduled client](ci-local.md) uses only youtube.readonly. Its protected
+environment holds a distinct grant. Never give that workflow the interactive token. An
+expired interactive grant requires auth login with the intended client and a server restart.
+See [current verification](evidence/solo-acceptance.md) for scope and limitations.
