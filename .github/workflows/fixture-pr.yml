@@ -76,3 +76,59 @@ jobs:
             target/evidence/ci-test-summary.json
             target/evidence/smoke.json
             target/evidence/ci-gitleaks.json
+
+  windows-fixture:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env:
+      CURATOR_MODE: fixture
+      DB_JDBC_URL: jdbc:postgresql://127.0.0.1:55432/postgres
+      DB_USERNAME: curator
+      DB_PASSWORD: fixture-ci-only
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build and run unit tests from a fresh Windows checkout
+        shell: pwsh
+        run: |
+          java -version
+          python --version
+          ./scripts/build.ps1 -Goals @('clean','package')
+          python scripts/maven_test_totals.py --output target/evidence/windows-counts.json
+          $unit = (Get-Content target/evidence/windows-counts.json -Raw | ConvertFrom-Json).unit
+          if ($unit.tests -lt 1 -or $unit.skipped -or $unit.errors -or $unit.failures) {
+            throw 'Incomplete Windows unit suite'
+          }
+      - name: Exercise the Windows launcher on a disposable native PostgreSQL cluster
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $db = Join-Path $env:RUNNER_TEMP 'fixture-cluster'
+          $pw = Join-Path $env:RUNNER_TEMP 'fixture-password'
+          $ctl = Join-Path $env:PGBIN 'pg_ctl.exe'
+          $env:DB_PASSWORD | Set-Content -LiteralPath $pw -Encoding ascii
+          & "$env:PGBIN/initdb.exe" -D $db -U curator -A scram-sha-256 --pwfile=$pw --encoding=UTF8 --locale=C
+          if ($LASTEXITCODE) { throw 'initdb failed' }
+          & $ctl -D $db -l "$env:RUNNER_TEMP/postgres.log" -o '-h 127.0.0.1 -p 55432' -w start
+          if ($LASTEXITCODE) { throw 'PostgreSQL startup failed' }
+          try {
+            python -c "import json,sys,pathlib; sys.path.insert(0,'tests/mcp'); import smoke; result=smoke.smoke(['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File','scripts/start-mcp.ps1','-Mode','fixture']); print(result); pathlib.Path('target/evidence/windows-smoke.json').write_text(json.dumps(result))"
+            if ($LASTEXITCODE) { throw 'PowerShell MCP smoke failed' }
+            Get-FileHash target/curator.jar -Algorithm SHA256 | Select-Object -ExpandProperty Hash
+          } finally {
+            & $ctl -D $db -m fast -w stop
+          }
+      - name: Archive sanitized Windows counts and protocol result
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: windows-fixture-reports
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            target/evidence/windows-counts.json
+            target/evidence/windows-smoke.json
