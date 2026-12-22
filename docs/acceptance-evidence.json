@@ -86,9 +86,10 @@
       "partialEvidence": [
         "docs/live-demo-status-2026-11-04.md",
         "docs/evidence/live-acceptance-2026-12-04.json",
-        "docs/evidence/solo-acceptance.md"
+        "docs/evidence/solo-acceptance.md",
+        "docs/evidence/solo-gates.md"
       ],
-      "remaining": "Complete all gate-specific checks and independent review in the updated plan; historical demonstrations alone are insufficient."
+      "remaining": "Owner confirmed revocation, deletion, reauthorization and playlist retention. Independent lifecycle and recovery review outstanding."
     },
     {
       "id": "LIVE_FR1_FR5",
@@ -99,9 +100,10 @@
       "partialEvidence": [
         "docs/live-demo-status-2026-11-04.md",
         "docs/evidence/live-acceptance-2026-12-04.json",
-        "docs/evidence/solo-acceptance.md"
+        "docs/evidence/solo-acceptance.md",
+        "docs/evidence/solo-gates.md"
       ],
-      "remaining": "Complete all gate-specific checks and independent review in the updated plan; historical demonstrations alone are insufficient."
+      "remaining": "All five live results, approved write, order and replay observed. Independent acceptance review outstanding."
     },
     {
       "id": "HOST_DEMO",
@@ -113,26 +115,33 @@
         "docs/live-demo-status-2026-11-04.md",
         "docs/evidence/live-acceptance-2026-12-04.json",
         "docs/evidence/stages/solo-verification/index.md",
-        "docs/evidence/solo-acceptance.md"
+        "docs/evidence/solo-acceptance.md",
+        "docs/evidence/solo-gates.md"
       ],
-      "remaining": "Complete all gate-specific checks and independent review in the updated plan; historical demonstrations alone are insufficient."
+      "remaining": "Owner confirmed the guarded demo. Native host inspection of the full catalog and error displays plus independent review remain open."
     },
     {
       "id": "INDEPENDENT_MACHINE",
       "kind": "external",
-      "status": "PENDING",
-      "evidence": [],
-      "owner": "M3",
-      "partialEvidence": [
+      "status": "PASS",
+      "evidence": [
+        "docs/evidence/solo-gates.md",
+        "https://github.com/htserhsluk/youtube-mcp-server/actions/runs/51155158257",
         "docs/evidence/solo-acceptance.md"
-      ]
+      ],
+      "owner": "M3",
+      "scope": "Owner-accepted clean hosted reproduction for NFR-06 and AC-10. Team participation is assessed separately."
     },
     {
       "id": "HUMAN_REVIEW",
       "kind": "external",
       "status": "PENDING",
       "evidence": [],
-      "owner": "ALL"
+      "owner": "ALL",
+      "remaining": "Owner observations include ranking labels and console approval. Independent inspection of the current implementation and historical reviews remain outstanding.",
+      "partialEvidence": [
+        "docs/evidence/solo-gates.md"
+      ]
     },
     {
       "id": "GITHUB_CONTROLS",
@@ -142,7 +151,8 @@
       "owner": "M1",
       "partialEvidence": [
         "docs/team.md",
-        "https://github.com/htserhsluk/youtube-mcp-server/pull/27"
+        "https://github.com/htserhsluk/youtube-mcp-server/pull/27",
+        "docs/evidence/solo-gates.md"
       ],
       "remaining": "Solo owner retains fixture CI and mandatory PRs. Original independent review condition remains unmet."
     },
@@ -151,7 +161,11 @@
       "kind": "external",
       "status": "PENDING",
       "evidence": [],
-      "owner": "ALL"
+      "owner": "ALL",
+      "remaining": "PR 20 imported the notes. Original multi-author note history is unavailable.",
+      "partialEvidence": [
+        "docs/evidence/solo-gates.md"
+      ]
     },
     {
       "id": "FIXTURE_CI",
@@ -175,16 +189,23 @@
       "evidence": [],
       "owner": "M1",
       "partialEvidence": [
-        "https://github.com/htserhsluk/youtube-mcp-server/actions/runs/51088666573"
+        "https://github.com/htserhsluk/youtube-mcp-server/actions/runs/51088666573",
+        "docs/evidence/solo-gates.md"
       ],
       "remaining": "Successful schedule event required. Manual preflight passed with one general attempt and no searches."
     },
     {
       "id": "TRACEABILITY_COMPLETE",
       "kind": "external",
-      "status": "PENDING",
-      "evidence": [],
-      "owner": "M2"
+      "status": "PASS",
+      "evidence": [
+        "docs/evidence/solo-gates.md",
+        "docs/traceability.csv",
+        "scripts/verify_remote_trace.py",
+        "tests/ci/test_knowledge_links.py"
+      ],
+      "owner": "M2",
+      "scope": "Owner reviewed the 139 links, including the historical SB-6 import. Mapping alone grants no authorship or review credit."
     },
     {
       "id": "POLICY_REVIEW",
@@ -194,7 +215,8 @@
       "owner": "M3",
       "partialEvidence": [
         "docs/oauth-scope-review.md",
-        "docs/privacy.md"
+        "docs/privacy.md",
+        "docs/evidence/solo-gates.md"
       ],
       "remaining": "Resolve derived metrics, deletion and distribution conditions with human review."
     },
@@ -203,7 +225,11 @@
       "kind": "external",
       "status": "PENDING",
       "evidence": [],
-      "owner": "ALL"
+      "owner": "ALL",
+      "remaining": "Only the source fixture preview was released. The final academic release still requires all mandatory gates.",
+      "partialEvidence": [
+        "docs/evidence/solo-gates.md"
+      ]
     }
   ]
 }

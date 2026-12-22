@@ -65,6 +65,7 @@ It cannot decide whether a person understood or reviewed the change. Follow
 Each mapped note has a reverse route to the corresponding issue and PR.
 For example, [quota](../../brain/resources/Quota%20Buckets%20and%20Reservation.md)
 links TQ-6 to issue 1 and PR 9. SB-6 links to the actual vault import in PR 20.
+The owner reviewed and accepted the links at [794121a](https://github.com/htserhsluk/youtube-mcp-server/commit/794121a).
 The note history still shows a single Git author, so the authorship gate stays open.
 
 ## External dependencies
