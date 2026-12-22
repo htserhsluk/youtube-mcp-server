@@ -22,6 +22,8 @@ class DomainTest {
             "https://youtube.com/watch?v=ABCDEF12345&v=other123456",
             "http://user@youtube.com/watch?v=ABCDEF12345",
             "https://youtube.com/%77atch?v=ABCDEF12345",
+            "https://youtu.be/ABCDEF12345#fragment",
+            "https://youtube.com:443/watch?v=ABCDEF12345",
             "https://youtu.be",
             "https://youtube.com:/watch?v=ABCDEF12345",
             "nope")) assertThrows(CuratorException.class, () -> Input.video(s));

@@ -17,6 +17,22 @@ import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 
 class OAuthLifecycleTest {
+  @Test
+  void unsupportedPlatformRejectsLiveVaultBeforeFileOrBrowserAccess() {
+    var vault = new WindowsTokenVault(new ObjectMapper(), "unsupported-platform-test");
+    var original = System.getProperty("os.name");
+    try {
+      System.setProperty("os.name", "Linux");
+      assertEquals(
+          "VAULT_UNSUPPORTED", assertThrows(CuratorException.class, vault::account).code());
+      assertEquals(
+          "VAULT_UNSUPPORTED",
+          assertThrows(CuratorException.class, () -> vault.login(null)).code());
+    } finally {
+      System.setProperty("os.name", original);
+    }
+  }
+
   @TempDir Path temp;
   WireMockServer server;
   ObjectMapper json = new ObjectMapper();
