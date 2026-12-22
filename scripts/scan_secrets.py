@@ -13,8 +13,14 @@ def scan(root):
     findings=[]
     for p in root.rglob('*'):
         if not p.is_file() or any(x in EXCLUDE for x in p.relative_to(root).parts) or p.suffix not in {'.java','.py','.ps1','.md','.json','.yml','.yaml','.xml','.properties','.sql'}: continue
-        for kind,pattern in PATTERNS.items():
-            if pattern.search(p.read_text(encoding='utf-8',errors='ignore')):findings.append({'file':str(p.relative_to(root)),'kind':kind})
+        contents = p.read_text(encoding="utf-8", errors="ignore")
+        for kind, pattern in PATTERNS.items():
+            for match in pattern.finditer(contents):
+                if (kind == "oauth_refresh_literal" and p.name == "scheduled_live_read.py"
+                        and match.group().endswith('"CURATOR_LIVE_REFRESH_TOKEN"')):
+                    continue
+                findings.append({"file": str(p.relative_to(root)), "kind": kind})
+                break
     return findings
 def selftest():
     import tempfile

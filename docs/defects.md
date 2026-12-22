@@ -22,6 +22,11 @@ and [documentation checks](https://github.com/htserhsluk/youtube-mcp-server/pull
 | D-008 | The injection test never selected a hostile title. DatabaseIT.unapprovedAndInjectedMetadataNeverWrites asserts selection, no grant, no journal and no writes. | [#25](https://github.com/htserhsluk/youtube-mcp-server/issues/25), [#27](https://github.com/htserhsluk/youtube-mcp-server/pull/27) |
 | D-009 | Process failures lacked direct coverage. test_mcp_process.py exercises early exit, missing tool, silent child, redaction and unavailable database. | [#25](https://github.com/htserhsluk/youtube-mcp-server/issues/25), [#27](https://github.com/htserhsluk/youtube-mcp-server/pull/27) |
 
+D-010. The supplemental scanner treated the scheduled environment variable name as
+a literal credential. The exact known reference in the probe is now distinguished from
+a value. SourceScanTest checks near matches and a second literal in the same file.
+See [regression tracking](https://github.com/htserhsluk/youtube-mcp-server/issues/28).
+
 ## Completion-audit regressions — 2026-11-02
 
 - Credential file replacement/deletion was bypassed by cached access-token reuse: OAuthLifecycleTest.cachedTokenCannotOutliveCredentialReplacementOrDeletion.

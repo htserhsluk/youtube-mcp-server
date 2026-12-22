@@ -39,6 +39,8 @@ jobs:
           java-version: '21'
       - name: Fixture build, tests and formatting
         run: bash mvnw --batch-mode verify spotless:check
+      - name: Check source for literal credentials
+        run: python3 scripts/scan_secrets.py
       - name: Scan checked-out source
         run: |
           version=8.30.1
