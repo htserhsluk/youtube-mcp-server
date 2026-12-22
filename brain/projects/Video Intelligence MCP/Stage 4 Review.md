@@ -1,21 +1,17 @@
 # Stage 4 Review
 
-Date: 2026-11-01. Author: Codex. Human reviewer: pending. GitHub PR: deferred by user.
-Scope: local handover and pending live review. This is a retrospective local review record, not a fabricated prior stage submission.
+Demonstration and maintenance. Retrospective written 9 December 2026 from retained artifacts.
+Independent review pending. Original submission timing is unverified.
+Requirements AC-10, NFR-06, NFR-09, SB-2. [[Language and Duration Metadata]]. [Issue #26](https://github.com/htserhsluk/youtube-mcp-server/issues/26) and [PR #30](https://github.com/htserhsluk/youtube-mcp-server/pull/30).
 
 ## What worked
-Client identifiers and four stages were preserved. Source extraction retained page markers. The
-project stayed headless and used official provider boundaries. Notes and ADRs cite distilled sources.
-Automated reports separately show unit, provider, real database and packaged protocol evidence.
 
-## What failed and changed
-Malformed URL null handling, Windows socket-path compatibility and missing headless JSON mapper
-were found by actual tests and fixed. The planner's greedy underfill case justified a bounded swap.
-These are recorded with regressions in docs/defects.md and ADR-0009.
+The recorded live demonstration reconciled four additions after an initial readback mismatch. A later isolated owner-approved fixture confirmed two ordered items.
 
-## Remaining gate and next action
-Human review, a second contributor/machine, live Google authorization and a real approved playlist
-remain pending. GitHub controls/history and scheduled live CI are explicitly deferred, not passed.
-Follow the setup/demo checklist; do not present synthetic results as a user's YouTube account.
+## What needed correction
 
-Related: [[Project Map]], [[CI Fixture Isolation]], [[Codex Project Boundaries]].
+An earlier calculus proposal missed the desired teaching order. Live success on that build does not establish clean-machine reproduction or current scheduled execution.
+
+## Next verification
+
+Report runtime gaps and metadata limits. Require a verified candidate, independent observations and a successful scheduled event before signing off.

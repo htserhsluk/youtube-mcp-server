@@ -22,3 +22,6 @@ human authorship or review. The responsible member must inspect and own the even
 Bootstrap issue links this session to actual remote work.
 
 Import PR contains the existing baseline and bootstrap work; htserhsluk review requested. Commit 3deb6b4395e685b2292d1fdfd8f9265a4b2af447.
+
+## Current verification
+[Issue #26](https://github.com/htserhsluk/youtube-mcp-server/issues/26) and [PR #30](https://github.com/htserhsluk/youtube-mcp-server/pull/30). See [[Project Map]] for the verification route.

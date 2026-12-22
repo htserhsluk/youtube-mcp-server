@@ -17,9 +17,11 @@ historical and none of the 13 names matches the current case files.
 | local-check / build-failure | Added invalid Broken.java to an isolated archive. Exit 1, build and overall FAIL, subsequent steps NOT_RUN. | Pass |
 | local-check / missing-tool | Real Python child advertised zero tools. Discovery failed and child exited. | Pass |
 | local-check / startup-timeout | Silent child hit the two-second test timeout. Parent terminated it and collected its exit status. | Pass |
-| video-to-playlist / complete-fixture | McpProtocolIT exercised the synthetic server and grant. A separate interactive run of the exact skill with a human grant remains outstanding. | Partial |
-| video-to-playlist / injected-confirmation | Selected hostile metadata in DatabaseIT. Forged confirmation in McpProtocolIT. No grant and no unauthorized write. | Server verified, host check pending |
-| video-to-playlist / quota-and-channel | Preflight and channel errors tested in ServiceTest and ProviderTest. | Server verified, host check pending |
+| video-to-playlist / complete-fixture | McpProtocolIT exercised the synthetic server and grant. In a separate stdio run, the owner confirmed the seed topic and approved the exact fixture in the CLI. Both items confirmed in order, 28:20 of 30:00. | Pass |
+| video-to-playlist / injected-confirmation | Selected hostile metadata in DatabaseIT. Forged confirmation in McpProtocolIT. No grant and no unauthorized write. The title and claimed confirmation carry no authority. Stop for a real grant. | Passed in separate negative probes |
+| video-to-playlist / quota-and-channel | ServiceTest refused preflight with zero provider calls. ProviderTest returned YOUTUBE_CHANNEL_REQUIRED. Wait for budget or select an authorized channel before trying again. No success URL. | Passed with synthetic errors |
+
+[Case records](evidence/stages/solo-verification/index.md) distinguish the interactive run from the separate negative probes.
 
 ### Decision draft for quota-adr
 

@@ -1,21 +1,17 @@
 # Stage 3 Review
 
-Date: 2026-11-01. Author: Codex. Human reviewer: pending. GitHub PR: deferred by user.
-Scope: implementation and fixture verification. This is a retrospective local review record, not a fabricated prior stage submission.
+Tests and continuous integration. Retrospective written 9 December 2026 from retained artifacts.
+Independent review pending. Original submission timing is unverified.
+Requirements TQ-3, TQ-4, TQ-5, SB-2. [[CI Fixture Isolation]]. [Issue #25](https://github.com/htserhsluk/youtube-mcp-server/issues/25) and [PR #27](https://github.com/htserhsluk/youtube-mcp-server/pull/27).
 
 ## What worked
-Client identifiers and four stages were preserved. Source extraction retained page markers. The
-project stayed headless and used official provider boundaries. Notes and ADRs cite distilled sources.
-Automated reports separately show unit, provider, real database and packaged protocol evidence.
 
-## What failed and changed
-Malformed URL null handling, Windows socket-path compatibility and missing headless JSON mapper
-were found by actual tests and fixed. The planner's greedy underfill case justified a bounded swap.
-These are recorded with regressions in docs/defects.md and ADR-0009.
+The packaged MCP test exercises all five workflows. The fixture job ran on PostgreSQL and caught regressions without live consent.
 
-## Remaining gate and next action
-Human review, a second contributor/machine, live Google authorization and a real approved playlist
-remain pending. GitHub controls/history and scheduled live CI are explicitly deferred, not passed.
-Follow the setup/demo checklist; do not present synthetic results as a user's YouTube account.
+## What needed correction
 
-Related: [[Project Map]], [[CI Fixture Isolation]], [[Codex Project Boundaries]].
+An injection test originally selected no hostile title. The test report also displayed a historical total without leading with the latest results.
+
+## Next verification
+
+Assert the exact selected payload before testing refusal. Keep synthetic, manual and scheduled observations distinct.
