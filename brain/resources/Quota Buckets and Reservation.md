@@ -20,3 +20,9 @@ Human review, actual Google project limits and live account acceptance remain pe
 
 ## Current verification
 [Issue #5](https://github.com/htserhsluk/youtube-mcp-server/issues/5) and [PR #21](https://github.com/htserhsluk/youtube-mcp-server/pull/21). See [[Project Map]] for the verification route.
+
+## Requirement links
+
+- AC-09 -> [Issue #1](https://github.com/htserhsluk/youtube-mcp-server/issues/1) and [PR #13](https://github.com/htserhsluk/youtube-mcp-server/pull/13)
+- NFR-04, TQ-6 -> [Issue #1](https://github.com/htserhsluk/youtube-mcp-server/issues/1) and [PR #9](https://github.com/htserhsluk/youtube-mcp-server/pull/9)
+- NFR-09 -> [Issue #2](https://github.com/htserhsluk/youtube-mcp-server/issues/2) and [PR #11](https://github.com/htserhsluk/youtube-mcp-server/pull/11)
