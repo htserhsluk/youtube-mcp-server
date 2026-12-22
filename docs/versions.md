@@ -1,17 +1,17 @@
 # Pinned local build
 
-Verified from resolved Maven artifacts and official versioned documentation, 2026-10-31:
+Build inventory. Spring Boot and PostgreSQL JDBC were rechecked in the packaged JAR on 9 December 2026.
 
 | Component | Version |
 |---|---|
 | Java | Temurin 21.0.13+9, archive SHA-256 checked against release metadata |
 | Maven wrapper | 3.9.11, wrapper scripts 3.3.4 |
-| Spring Boot | 3.5.7 |
+| Spring Boot | 3.5.16 |
 | Spring AI | 1.1.8 |
 | MCP Java SDK | 0.18.3 (BOM-managed) |
 | PostgreSQL image | postgres:16-alpine (observed server 16.15) |
 | Flyway | 11.7.2 (Boot-managed) |
-| PostgreSQL JDBC | 42.7.8 (Boot-managed) |
+| PostgreSQL JDBC | 42.7.12 (explicit override) |
 | Testcontainers | 1.21.3 |
 | WireMock standalone | 3.13.1 |
 | JNA | 5.18.1 |

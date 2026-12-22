@@ -17,3 +17,6 @@ from client mandates and handbook design choices; no original source author is i
 Human review, actual Google project limits and live account acceptance remain pending.
 ## Related knowledge
 [[Codex Project Boundaries]] · [[CI Fixture Isolation]] · [[Project Map]]
+
+## Current verification
+[Issue #5](https://github.com/htserhsluk/youtube-mcp-server/issues/5) and [PR #21](https://github.com/htserhsluk/youtube-mcp-server/pull/21). See [[Project Map]] for the verification route.

@@ -1,6 +1,16 @@
-# Team workflow
+# Maintenance after the team handoff
 
-The working branches are `Abhinav`, `Aksha` and `Kulshresth`. Each owner works on their own branch and authors their own notes. Bring reviewed main into the branch before dependent work. Close issues only after acceptance evidence is reviewed.
+From 9 December 2026, htserhsluk maintains the upstream project on Kulshresth. Changes
+reach main through a pull request with the required fixture check on an up-to-date branch.
+The owner authorized zero required approvals and disabled mandatory last-push approval.
+These solo settings deviate from the original review rotation. A solo merge supplies no
+independent review evidence. Historical authorship and review records remain unchanged.
+The maintainer owns dependency updates, incident response, credential removal, retention
+and release verification. Report security incidents privately without account data.
+
+## Historical team workflow
+
+The original working branches were `Abhinav`, `Aksha` and `Kulshresth`. Each owner works on their own branch and authors their own notes. Bring reviewed main into the branch before dependent work. Close issues only after acceptance evidence is reviewed.
 
 | Owner | Account | Reviewer | Assignment |
 |---|---|---|---|
@@ -33,4 +43,4 @@ Each column lists prospective reviewable increments. Combine inseparable changes
 | 13 | Conduct current local-check failure-path evaluation | Review product-skill decline and recovery outcomes | Execute independent packaged local-check with a real read |
 | 14 | Reconcile final candidate and remaining gates | Author ranking/recovery conclusions and link trace evidence | Author reproducibility findings and link trace evidence |
 
-Dependencies: branch follow-up work from reviewed baseline content; integrate main without resetting member work. Review rotation is listed above. No release changelog or tag until final gates and human sign-off.
+Dependencies: branch follow-up work from reviewed baseline content; integrate main without resetting member work. Review rotation is listed above. Keep changes under Unreleased until final gates and sign-off.

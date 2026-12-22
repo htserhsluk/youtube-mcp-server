@@ -24,3 +24,14 @@ Google/human prerequisites and complete audit mapping. No historical contributio
 Checked the two quota counters against [[Quota Buckets and Reservation]] and ADR-0007. Used
 [[Analytics Data Semantics]] to identify an unsupported viewing-history question. The dated
 answers and remaining Stage 2 review are linked from the design verification issue.
+
+## 9 December 2026 — retrospective reconciliation
+
+[Issue #26](https://github.com/htserhsluk/youtube-mcp-server/issues/26) and [PR #30](https://github.com/htserhsluk/youtube-mcp-server/pull/30). SB-1, SB-2 and TQ-7. Indexed the sessions below from existing records. Stage review notes are retrospective. The isolated evaluation vault was kept separate.
+
+- [[Research ingestion]]
+- [[Local handover]]
+- [[Audit remediation]]
+- [[Resumed verification]]
+- [[Architecture query]]
+- [[Solo verification]]

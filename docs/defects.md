@@ -11,8 +11,16 @@
 
 D-004 was subsequently verified by the passing packaged MCP test and standalone smoke probe.
 
-All issue/PR references are DEFERRED by the user's local-only instruction. These are actual observed
-failures; no fabricated ticket numbers. Full reports are in target; sanitized summaries go in docs/test-results.md.
+[Retrospective tracking](https://github.com/htserhsluk/youtube-mcp-server/issues/28) for D-001–006 and the regressions below.
+The original failures predate the current repository. Regression coverage arrived in
+[domain](https://github.com/htserhsluk/youtube-mcp-server/pull/7), [service](https://github.com/htserhsluk/youtube-mcp-server/pull/13), [protocol](https://github.com/htserhsluk/youtube-mcp-server/pull/16)
+and [documentation checks](https://github.com/htserhsluk/youtube-mcp-server/pull/20). See [test results](test-results.md).
+
+| New finding | Reproduction and regression | Evidence |
+|---|---|---|
+| D-007 | Shortened UUID reached account lookup. ServiceTest.malformedDraftIdsFailBeforeAccountLookup now rejects it before accessing the provider. | [#25](https://github.com/htserhsluk/youtube-mcp-server/issues/25), [#27](https://github.com/htserhsluk/youtube-mcp-server/pull/27) |
+| D-008 | The injection test never selected a hostile title. DatabaseIT.unapprovedAndInjectedMetadataNeverWrites asserts selection, no grant, no journal and no writes. | [#25](https://github.com/htserhsluk/youtube-mcp-server/issues/25), [#27](https://github.com/htserhsluk/youtube-mcp-server/pull/27) |
+| D-009 | Process failures lacked direct coverage. test_mcp_process.py exercises early exit, missing tool, silent child, redaction and unavailable database. | [#25](https://github.com/htserhsluk/youtube-mcp-server/issues/25), [#27](https://github.com/htserhsluk/youtube-mcp-server/pull/27) |
 
 ## Completion-audit regressions — 2026-11-02
 

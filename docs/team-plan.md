@@ -1,3 +1,6 @@
+> Historical allocation. The [solo maintenance policy](team.md) supersedes future assignments.
+> The original checklist is retained as a planning record. Use the [acceptance status](acceptance-status.md) for current evidence.
+
 # 16-day completion plan for three members
 
 Prepared 3 November 2026; updated 4 November 2026 after live Codex/YouTube demonstrations. Day 1 means the team's chosen start date; do not backdate work. There are **16 steps per member, 48 work packages in total**, one package for each of three members every day. `M2-S07` means Member 2, Step 7, on Day 7. The package numbers are NOT the handbook's Steps 0–47.
