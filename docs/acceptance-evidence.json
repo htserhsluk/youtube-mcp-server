@@ -118,7 +118,7 @@
         "docs/evidence/solo-acceptance.md",
         "docs/evidence/solo-gates.md"
       ],
-      "remaining": "Owner confirmed the guarded demo. Native host inspection of the full catalog and error displays plus independent review remain open."
+      "remaining": "Native fixture tools, resources, FR-1 through FR-5 and guarded replay passed. Prompt list/get passed over direct stdio. Native prompt actions, full error display checks and independent review remain unverified."
     },
     {
       "id": "INDEPENDENT_MACHINE",
