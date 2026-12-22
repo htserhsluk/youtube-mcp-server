@@ -45,3 +45,9 @@ and launched successfully from extraction on the integration machine. The depend
 The [live evidence](evidence/live-acceptance-2026-12-04.json) records live calls for FR-1 through
 FR-5, approved private playlist writes, replay verification, and revocation followed by
 reauthorization. These observations are attached to their original candidate and exercise scope.
+
+## Current live and Windows verification
+
+[Observed results](evidence/solo-acceptance.md) cover all five live workflows, ordered
+playlist creation and replay, the clean hosted Windows build and Linux fixture checks.
+See [policy review](oauth-scope-review.md) before any public deployment.
