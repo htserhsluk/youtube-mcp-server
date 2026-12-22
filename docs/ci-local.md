@@ -37,3 +37,12 @@ packaged MCP, and live FR walkthroughs remain separate acceptance checks.
 Run the offline guard tests with `python -m unittest discover -s tests/ci`. They verify skip/invalid
 configuration, read-only scope, request shape, channel matching and the one-attempt cap with synthetic
 responses. True schedule execution and human/GitHub acceptance require hosted evidence.
+
+## Hosted Windows scope
+
+Every PR also runs a clean Java 21 package build, unit tests and the PowerShell fixture
+launcher on Windows Server 2025. A temporary native PostgreSQL cluster listens only on
+loopback for that job. The runner supplies [PostgreSQL tools](https://github.com/actions/runner-images/blob/main/images/windows/Windows2025-Readme.md#postgresql).
+The test checks initialization, discovery, resource enumeration, a read-only quota call
+and termination. The Linux job runs Docker integration tests separately. Neither job
+can certify a second interactive Windows desktop, a human review or live consent.
