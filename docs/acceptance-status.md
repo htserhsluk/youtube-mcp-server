@@ -17,7 +17,7 @@ quality gates. No Google call is required by ordinary tests.
 Final acceptance still requires stage skill-host evidence, review of live behavior and recovery,
 independent Windows reproduction, a scheduled live read, the required peer review, and release
 sign-off. See the [acceptance manifest](acceptance-evidence.json) for owners and linked evidence.
-The scheduled job depends on the dedicated read-only environment and approved account consent.
+The [manual preflight](https://github.com/htserhsluk/youtube-mcp-server/actions/runs/51088666573) passed on c4647aa with one general attempt and zero searches. The scheduler must still produce its own successful event.
 The [team plan](team-plan.md) describes the stage and release gates.
 
 Windows-only DPAPI live vault, declared metadata-language policy, supported bounded text grammar,

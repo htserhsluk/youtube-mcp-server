@@ -42,28 +42,40 @@
       "kind": "external",
       "status": "PENDING",
       "evidence": [],
-      "owner": "M3"
+      "owner": "M3",
+      "partialEvidence": [
+        "docs/evidence/stages/solo-verification/index.md"
+      ]
     },
     {
       "id": "STAGE2_SKILLS",
       "kind": "external",
       "status": "PENDING",
       "evidence": [],
-      "owner": "M1"
+      "owner": "M1",
+      "partialEvidence": [
+        "docs/evidence/stages/solo-verification/index.md"
+      ]
     },
     {
       "id": "STAGE3_SKILLS",
       "kind": "external",
       "status": "PENDING",
       "evidence": [],
-      "owner": "M2"
+      "owner": "M2",
+      "partialEvidence": [
+        "docs/evidence/stages/solo-verification/index.md"
+      ]
     },
     {
       "id": "STAGE4_SKILLS",
       "kind": "external",
       "status": "PENDING",
       "evidence": [],
-      "owner": "M3"
+      "owner": "M3",
+      "partialEvidence": [
+        "docs/evidence/stages/solo-verification/index.md"
+      ]
     },
     {
       "id": "GOOGLE_LIFECYCLE",
@@ -97,7 +109,8 @@
       "owner": "M2",
       "partialEvidence": [
         "docs/live-demo-status-2026-11-04.md",
-        "docs/evidence/live-acceptance-2026-12-04.json"
+        "docs/evidence/live-acceptance-2026-12-04.json",
+        "docs/evidence/stages/solo-verification/index.md"
       ],
       "remaining": "Complete all gate-specific checks and independent review in the updated plan; historical demonstrations alone are insufficient."
     },
@@ -122,9 +135,10 @@
       "evidence": [],
       "owner": "M1",
       "partialEvidence": [
-        "https://github.com/htserhsluk/youtube-mcp-server/pull/4"
+        "docs/team.md",
+        "https://github.com/htserhsluk/youtube-mcp-server/pull/27"
       ],
-      "remaining": "On 4 December main required the fixture check on an up-to-date branch and one approval, dismissed stale reviews, and enforced protection for administrators. Verify the reviewed merge and controls at sign-off."
+      "remaining": "Solo owner retains fixture CI and mandatory PRs. Original independent review condition remains unmet."
     },
     {
       "id": "TEAM_AUTHORSHIP",
@@ -140,16 +154,21 @@
       "evidence": [],
       "owner": "M3",
       "partialEvidence": [
-        "https://github.com/htserhsluk/youtube-mcp-server/actions/runs/47343813573"
+        "https://github.com/htserhsluk/youtube-mcp-server/actions/runs/51086388334",
+        "https://github.com/htserhsluk/youtube-mcp-server/actions/runs/51088041212"
       ],
-      "remaining": "Fixture PR checks passed on ed5de497. Verify the release candidate run at sign-off."
+      "remaining": "Verify final candidate head and hosted results before signoff."
     },
     {
       "id": "SCHEDULED_LIVE",
       "kind": "external",
       "status": "PENDING",
       "evidence": [],
-      "owner": "M1"
+      "owner": "M1",
+      "partialEvidence": [
+        "https://github.com/htserhsluk/youtube-mcp-server/actions/runs/51088666573"
+      ],
+      "remaining": "Successful schedule event required. Manual preflight passed with one general attempt and no searches."
     },
     {
       "id": "TRACEABILITY_COMPLETE",
