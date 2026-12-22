@@ -2,6 +2,7 @@ name: Fixture PR checks
 
 on:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -9,6 +10,8 @@ permissions:
 jobs:
   fixture:
     runs-on: ubuntu-24.04
+    outputs:
+      archive_sha: ${{ steps.package.outputs.sha256 }}
     timeout-minutes: 25
     env:
       CURATOR_MODE: fixture
@@ -37,11 +40,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Fixture build, tests and formatting
-        run: bash mvnw --batch-mode verify spotless:check
-      - name: Check source for literal credentials
-        run: python3 scripts/scan_secrets.py
-      - name: Scan checked-out source
+      - name: Install the pinned scanner and validation tools
         run: |
           version=8.30.1
           archive="gitleaks_${version}_linux_x64.tar.gz"
@@ -51,19 +50,25 @@ jobs:
           printf "%s  %s\n" 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb "$archive" > "$workdir/checksums.txt"
           (cd "$workdir"; sha256sum --check checksums.txt)
           tar -xzf "$workdir/$archive" -C "$workdir" gitleaks
-          mkdir -p target/evidence
-          "$workdir/gitleaks" dir . --config .gitleaks.toml --redact=100 --no-banner --report-format json --report-path target/evidence/ci-gitleaks.json
-      - name: Packaged stdio fixture smoke
-        run: python3 tests/mcp/smoke.py
-      - name: Verify offline package and scheduled probe policies
-        run: python3 -m unittest discover -s tests/ci
-      - name: Validate skill and knowledge records
-        run: |
+          echo "$workdir" >> "$GITHUB_PATH"
           python3 -m venv "$RUNNER_TEMP/curator-quality"
           "$RUNNER_TEMP/curator-quality/bin/python" -m pip install -r scripts/requirements-quality.txt
-          "$RUNNER_TEMP/curator-quality/bin/python" scripts/validate_docs.py
-          "$RUNNER_TEMP/curator-quality/bin/python" scripts/validate_skills.py
-          "$RUNNER_TEMP/curator-quality/bin/python" scripts/validate_traceability.py
+      - name: Run fixture build, tests, scans, validation and packaged smoke
+        run: '"$RUNNER_TEMP/curator-quality/bin/python" scripts/quality_pipeline.py'
+      - name: Package the exact tested tree
+        id: package
+        run: |
+          python3 scripts/package_release.py --label ci
+          sha256sum release/*-ci.zip
+          echo "sha256=$(sha256sum release/*-ci.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Transfer the verified fixture archive
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: review-archive
+          path: release/*-ci.zip
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
       - name: Prepare fixture test summary
         if: always()
         run: python3 scripts/maven_test_totals.py --require-complete --output target/evidence/ci-test-summary.json
@@ -77,9 +82,12 @@ jobs:
           path: |
             target/evidence/ci-test-summary.json
             target/evidence/smoke.json
-            target/evidence/ci-gitleaks.json
+            target/evidence/local-check.json
+            target/evidence/gitleaks.json
+            target/evidence/ranking-evaluation.json
 
   windows-fixture:
+    needs: fixture
     runs-on: windows-2025
     timeout-minutes: 20
     env:
@@ -106,8 +114,15 @@ jobs:
           if ($unit.tests -lt 1 -or $unit.skipped -or $unit.errors -or $unit.failures) {
             throw 'Incomplete Windows unit suite'
           }
+      - name: Fetch the Linux build from this run
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: review-archive
+          path: release
       - name: Exercise the Windows launcher on a disposable native PostgreSQL cluster
         shell: pwsh
+        env:
+          EXPECTED_ARCHIVE: ${{ needs.fixture.outputs.archive_sha }}
         run: |
           $ErrorActionPreference = 'Stop'
           $db = Join-Path $env:RUNNER_TEMP 'fixture-cluster'
@@ -121,6 +136,12 @@ jobs:
           try {
             python -c "import json,sys,pathlib; sys.path.insert(0,'tests/mcp'); import smoke; result=smoke.smoke(['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File','scripts/start-mcp.ps1','-Mode','fixture']); print(result); pathlib.Path('target/evidence/windows-smoke.json').write_text(json.dumps(result))"
             if ($LASTEXITCODE) { throw 'PowerShell MCP smoke failed' }
+            $zip = @(Get-ChildItem release -Filter '*-ci.zip')
+            if ($zip.Count -ne 1 -or $env:EXPECTED_ARCHIVE -notmatch '^[0-9a-f]{64}$') {
+              throw 'Missing unique archive or producer digest'
+            }
+            python scripts/check_release.py $zip[0].FullName --expected-sha256 $env:EXPECTED_ARCHIVE
+            if ($LASTEXITCODE) { throw 'Cross-machine archive check failed' }
             Get-FileHash target/curator.jar -Algorithm SHA256 | Select-Object -ExpandProperty Hash
           } finally {
             & $ctl -D $db -m fast -w stop
@@ -134,3 +155,4 @@ jobs:
           path: |
             target/evidence/windows-counts.json
             target/evidence/windows-smoke.json
+            target/evidence/package-check.json

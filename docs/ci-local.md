@@ -6,7 +6,7 @@ integration tests, checks formatting, validates documentation, traceability and 
 with checksum-pinned Gitleaks, and starts the packaged stdio server against a disposable fixture
 PostgreSQL service. It uploads numeric test counts, the fixture smoke result and the redacted source scan. Raw test XML, process properties and environment details stay on the runner.
 The owner of the [designated integration repository](https://github.com/htserhsluk/youtube-mcp-server) can configure its actual check context after the first hosted execution and
-must retain required human PR review. See the CI Fixture Isolation note in the vault.
+retains the separate academic review obligation. See [solo maintenance](team.md). See the CI Fixture Isolation note in the vault.
 
 On Windows, run [local setup and checks](setup-windows.md). On Linux, CI sets up Docker and its own
 PostgreSQL service. Neither job nor local fixture tests need Google consent. The source scan covers
@@ -46,3 +46,15 @@ loopback for that job. The runner supplies [PostgreSQL tools](https://github.com
 The test checks initialization, discovery, resource enumeration, a read-only quota call
 and termination. The Linux job runs Docker integration tests separately. Neither job
 can certify a second interactive Windows desktop, a human review or live consent.
+
+## Cross-machine handoff
+
+The Linux job runs the same quality coordinator as the local build, using the Maven
+wrapper through Bash and the checksum-verified Gitleaks binary. It archives the tested
+tree only after every phase succeeds. The ZIP is a seven-day Actions artifact. Its
+SHA-256 travels separately as a job output. The Windows runner requires that digest
+before extraction and validates the internal manifest, the candidate fingerprint
+and the JAR resources before invoking the extracted PowerShell launcher. A mismatch
+fails the job. The Windows job also builds and exercises its own checkout. No live
+Google configuration is used. The two job logs identify the producer and consumer.
+A local archive check alone cannot establish that two machines participated.
