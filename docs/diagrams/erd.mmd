@@ -1,0 +1,47 @@
+erDiagram
+    DRAFTS ||--o| APPROVALS : authorizes
+    DRAFTS ||--o{ WRITE_JOURNAL : records
+    QUOTA_BUCKETS ||--o{ QUOTA_RESERVATIONS : reserves
+
+    DRAFTS {
+        uuid id PK
+        varchar account
+        text proposal
+        char fingerprint
+        varchar state
+        timestamptz expires_at
+        timestamptz created_at
+        varchar remote_id
+        varchar error_code
+    }
+    APPROVALS {
+        uuid draft_id PK,FK
+        varchar account
+        char fingerprint
+        timestamptz expires_at
+        timestamptz consumed_at
+    }
+    WRITE_JOURNAL {
+        uuid draft_id PK,FK
+        varchar step PK
+        varchar status
+        varchar remote_id
+        varchar error_code
+        timestamptz updated_at
+    }
+    QUOTA_BUCKETS {
+        date quota_date PK
+        varchar bucket PK
+        bigint configured_limit
+        bigint consumed
+        bigint reserved
+    }
+    QUOTA_RESERVATIONS {
+        uuid id PK
+        varchar bucket PK,FK
+        date quota_date FK
+        bigint amount
+        bigint used
+        boolean settled
+        timestamptz created_at
+    }

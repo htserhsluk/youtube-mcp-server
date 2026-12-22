@@ -1,0 +1,31 @@
+name: Dedicated YouTube live read
+
+on:
+  schedule:
+    - cron: '41 4 * * 3'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dedicated-youtube-live-read
+  cancel-in-progress: false
+
+jobs:
+  read-only:
+    if: vars.CURATOR_ENABLE_SCHEDULED_LIVE == 'true'
+    runs-on: ubuntu-24.04
+    environment: youtube-scheduled-read
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Read dedicated channel with a one-unit cap
+        env:
+          CURATOR_LIVE_READ_ENABLED: 'true'
+          CURATOR_LIVE_CLIENT_ID: ${{ secrets.CURATOR_LIVE_CLIENT_ID }}
+          CURATOR_LIVE_CLIENT_SECRET: ${{ secrets.CURATOR_LIVE_CLIENT_SECRET }}
+          CURATOR_LIVE_REFRESH_TOKEN: ${{ secrets.CURATOR_LIVE_REFRESH_TOKEN }}
+          CURATOR_LIVE_CHANNEL_ID: ${{ secrets.CURATOR_LIVE_CHANNEL_ID }}
+        run: python3 scripts/scheduled_live_read.py
