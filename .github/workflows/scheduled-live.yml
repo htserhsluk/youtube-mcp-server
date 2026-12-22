@@ -1,6 +1,7 @@
 name: Dedicated YouTube live read
 
 on:
+  workflow_dispatch:
   schedule:
     - cron: '41 4 * * 3'
 
@@ -13,7 +14,7 @@ concurrency:
 
 jobs:
   read-only:
-    if: vars.CURATOR_ENABLE_SCHEDULED_LIVE == 'true'
+    if: github.ref == 'refs/heads/main' && vars.CURATOR_ENABLE_SCHEDULED_LIVE == 'true'
     runs-on: ubuntu-24.04
     environment: youtube-scheduled-read
     timeout-minutes: 5
