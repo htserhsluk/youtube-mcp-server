@@ -10,4 +10,4 @@ TQ-8: docs/defects.md links each significant defect to a regression test.
 Security: approval absence/mismatch/expiry/account mismatch/replay, injected metadata, safe errors.
 Full local command: mvnw.cmd clean verify; documentation validator and secret checks separately.
 No Docker skipping in acceptance; unavailable infrastructure is a failed prerequisite.
-Live run is separate, explicitly enabled, and bounded; not yet possible without Google Cloud setup.
+Live run is separate, explicitly enabled, and bounded; see [live evidence and scope](evidence/solo-gates.md).

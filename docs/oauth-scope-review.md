@@ -37,3 +37,24 @@ Public search, channels and ID video lookup do not inherently need user delegati
 Do not request youtubepartner or unrelated account/email scopes. A separate read-only product would use narrower consent, but the required product includes approved writes. Desktop client secret is not a confidential server credential. Human reviewer must verify the current method pages before live use; document any changed scopes as an ADR and re-consent.
 
 Sources: https://developers.google.com/identity/protocols/oauth2/native-app and https://developers.google.com/youtube/v3/docs/playlistItems/insert ; method index https://developers.google.com/youtube/v3/docs/ . Policies: https://developers.google.com/youtube/terms/developer-policies . Current compliance review is still a release gate; this technical table is not legal signoff.
+
+## Solo distribution review
+
+The current [playlist creation](https://developers.google.com/youtube/data/reference/rest/v3/playlists/insert)
+and [item insertion](https://developers.google.com/youtube/data/reference/rest/v3/playlistItems/insert)
+methods list youtube.force-ssl. The dedicated scheduled reader enforces
+youtube.readonly and rejects a broader grant. Neither credential belongs in source.
+
+[Developer policies](https://developers.google.com/youtube/terms/developer-policies)
+III.E.4 and III.L affect live deployment. Ranking and analytics calculate new
+scores and statistics from API data. No applicable audited-developer permission
+has been established. Keep the distributed demo on synthetic data. Before live
+distribution obtain a determination covering these calculations or remove the
+affected live outputs and reassess the requirements.
+
+The owner confirmed local deletion and remote playlist retention in the
+[disconnect check](evidence/solo-gates.md). That exercise covers local logout.
+It does not prove timely cleanup of backups or offline installations after
+external revocation. Before wider distribution, document deletion ownership and
+verify the applicable revocation deadlines, including the seven-day account
+deletion case, across retained copies. Keep policy signoff open.

@@ -1,0 +1,80 @@
+# Solo evidence after the fixture prerelease
+
+This record concerns [86a2361](https://github.com/htserhsluk/youtube-mcp-server/commit/86a2361752d3018ac16e1971dff4a3daf7f35be9)
+and the follow-up verification changes. The owner reviewed the recorded outcomes
+during solo maintenance. No teammate review, earlier stage timing or additional
+YouTube write is inferred.
+
+## Machine reproduction
+
+The maintainer inspected and accepted the [Linux run](https://github.com/htserhsluk/youtube-mcp-server/actions/runs/51155158257/job/157985676094)
+and [Windows run](https://github.com/htserhsluk/youtube-mcp-server/actions/runs/51155158257/job/157986904991)
+for NFR-06 and the clean setup portion of AC-10. The tested 2ad4cc8 tree is identical
+to 86a2361. Linux ran the ordinary suite with Java 21, Docker and PostgreSQL.
+A separate hosted Windows checkout built with Java 21, ran unit tests and launched
+its own build and the Linux archive against a temporary native PostgreSQL database.
+Both machines completed an MCP read. Windows did not run the Linux container suite.
+See the [workflow](../../.github/workflows/fixture-pr.yml) for the exact commands
+and [previous cross-machine run](solo-acceptance.md) for the earlier archive digest.
+The original [team walkthrough](https://github.com/htserhsluk/youtube-mcp-server/issues/3)
+and personally authored teammate notes remain unverified.
+
+## Live observations and limits
+
+The owner reviewed the [live run](solo-acceptance.md) and [earlier recovery record](live-acceptance-2026-12-04.json).
+The owner confirmed the declined draft, separate console authorization, private
+creation and replay. The earlier four-item readback mismatch required authorized
+repair. The later three-item example succeeded directly. FR-1 through FR-5 used
+the live provider in the later run. No new writes were made for this comparison.
+
+The live run used 354f753. Comparing it with 86a2361 produced no changes to
+`src/main`, `pom.xml`, `scripts/start-mcp.ps1` or `scripts/admin.ps1`.
+The application tree was `f5be39656a581dd9f5245e83a72a8924bdd6c097` at both commits.
+This is source continuity. It does not assert identical JAR bytes or a new live session.
+
+For AC-08 the owner confirmed successful Google sign-in, reported remote revocation,
+local deletion, AUTH_REQUIRED after disconnect and restored access after reauthorization.
+The earlier record covers two local drafts removed and stale-profile rejection.
+The owner reopened the original private playlist after reconnecting and verified all
+four videos remained. No channel, playlist ID, account data or credential is recorded here.
+
+For IF-10 an empty pipe into the packaged Windows fixture approval command using a
+synthetic UUID and disposable database produced INTERACTIVE_CONSOLE_REQUIRED and exit 1.
+The [positive interactive run](stages/solo-verification/video-to-playlist-complete-fixture.md)
+used a human at the console. The updated [smoke probe](../../tests/mcp/smoke.py)
+negotiated 2024-11-05, discovered ten tools, read all five resources, retrieved
+the human approval instruction and invoked the read-only quota tool.
+This probe uses a separate stdio client. A complete native host display review,
+including every error path, and independent review of the live records remain open.
+
+## Requirement and knowledge links
+
+Run these checks from a full checkout with GitHub CLI read access and the private
+references outside the repository. Ordinary CI runs only the offline portion.
+
+    git fetch origin main
+    python scripts/validate_traceability.py --source-dir ..
+    python scripts/verify_remote_trace.py
+    python -m unittest discover -s tests/ci
+
+The online check at 86a2361 verified the updated matrix against 8 repository issues
+and 15 distinct merged PRs across all 139 rows. It checks the GitHub issue type,
+main ancestry and whether the merge changed a listed artifact or test file.
+It cannot decide whether a person understood or reviewed the change. Follow
+[the matrix](../traceability.md) to the cited skills and research notes.
+Each mapped note has a reverse route to the corresponding issue and PR.
+For example, [quota](../../brain/resources/Quota%20Buckets%20and%20Reservation.md)
+links TQ-6 to issue 1 and PR 9. SB-6 links to the actual vault import in PR 20.
+The note history still shows a single Git author, so the authorship gate stays open.
+
+## External dependencies
+
+The main branch requires an up-to-date fixture check and a PR. The solo rule
+requires zero approvals. Force pushes and deletion are disabled. The dedicated
+read workflow is active with its opt-in enabled. The [one-read preflight](https://github.com/htserhsluk/youtube-mcp-server/actions/runs/51088666573)
+was manual. The [previous scheduled event](https://github.com/htserhsluk/youtube-mcp-server/actions/runs/49835221568)
+was skipped. Verify a successful schedule event and its one-attempt result before
+closing [issue 6](https://github.com/htserhsluk/youtube-mcp-server/issues/6).
+The original four stage deadlines, multi-author commits and peer decisions
+require contemporaneous records. Current [skill evaluations](../skill-evaluations.md)
+do not establish them.
