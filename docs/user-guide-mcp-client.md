@@ -60,3 +60,17 @@ items from confirmed items and analyzes the confirmed items against the seed top
 A host without Agent Skills import can use the MCP prompt `video_to_playlist_guidance` for a
 guided tool sequence where it supports MCP prompts. Run a separate chosen-host evaluation
 before claiming the five project skills executed through that host.
+
+## Troubleshooting prompt verification
+
+If the host lists tools and resources but has no prompt actions, check server
+support separately. Run `python tests/mcp/smoke.py` from the built fixture
+checkout with its database settings. For a dedicated fixture launcher use
+`smoke(command=[...])` from that module with the actual fixture command and
+arguments. Use the same database port and network permissions as the host.
+A refusal during initialization means no prompt request ran. Check PostgreSQL
+readiness and loopback access before changing the server or OAuth settings.
+
+A passing probe requires `prompts/list` to advertise `video_to_playlist_guidance`
+and `prompts/get` to return the approval instruction. Record native host actions
+and [separate protocol observations](evidence/solo-gates.md) independently.

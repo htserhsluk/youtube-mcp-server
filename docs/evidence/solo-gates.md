@@ -44,8 +44,7 @@ The [positive interactive run](stages/solo-verification/video-to-playlist-comple
 used a human at the console. The updated [smoke probe](../../tests/mcp/smoke.py)
 negotiated 2024-11-05, discovered ten tools, read all five resources, retrieved
 the human approval instruction and invoked the read-only quota tool.
-This probe uses a separate stdio client. A complete native host display review,
-including every error path, and independent review of the live records remain open.
+This probe uses a separate stdio client. See the subsequent native rehearsal below for the coverage split.
 
 ## Requirement and knowledge links
 
@@ -79,3 +78,31 @@ closing [issue 6](https://github.com/htserhsluk/youtube-mcp-server/issues/6).
 The original four stage deadlines, multi-author commits and peer decisions
 require contemporaneous records. Current [skill evaluations](../skill-evaluations.md)
 do not establish them.
+
+## Native fixture rehearsal and prompt retry
+
+The Codex host rehearsal used the extracted 9c5b34c package from
+[PR 35](https://github.com/htserhsluk/youtube-mcp-server/pull/35).
+The local evidence records 23 December 2026 IST. The fixture JAR matched the
+verified build with SHA-256
+`dc985ef681997ac8f84a5e1ccb060648b710bf0726f6e057a140e1f3802bee63`.
+All tool envelopes carried the fixture flag. No YouTube playlist was created.
+
+| Interface | Observed outcome |
+|---|---|
+| Native discovery | Ten tools and five resources. All five resources were read. |
+| FR-1 through FR-4 | Metadata overview, similar videos, similar channels, recommendations and sampled engagement returned success. |
+| FR-5 and the playlist skill | The host displayed the Fourier transforms draft before the human approved it at the CLI. The reread matched the proposal. The commit confirmed FIXTURE0001 then FIXTURE0003 in 1700 seconds, 100 seconds under target. |
+| Replay | The entire result data matched, including the synthetic playlist ID, ordered items and three journal entries. Request IDs and observation times differed. |
+| Negative input | An ambiguous natural-language request returned NEEDS_CLARIFICATION. The successful free-text path was outside this rehearsal. |
+| Native prompt controls | The host did not expose list or get actions during the rehearsal. |
+
+Two separate probes failed during initialization when the database connection
+was refused. Neither reached the prompt methods. After checking PostgreSQL
+readiness and loopback access, the [stdio probe](../../tests/mcp/smoke.py)
+used the configured fixture command. On protocol 2024-11-05 it read the five
+resources and quota, listed `video_to_playlist_guidance` and retrieved instructions
+to wait for human CLI approval and stop on errors. No server code or credential
+change was needed. This verifies the server prompt interface separately from
+native host controls. Full host error presentation and independent review
+remain open. Keep HOST_DEMO pending.
