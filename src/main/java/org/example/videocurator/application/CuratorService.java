@@ -356,7 +356,9 @@ public final class CuratorService {
 
   public static UUID uuid(String id) {
     try {
-      return UUID.fromString(id);
+      UUID parsed = UUID.fromString(id);
+      if (!parsed.toString().equalsIgnoreCase(id)) throw new IllegalArgumentException();
+      return parsed;
     } catch (Exception e) {
       throw new CuratorException("INVALID_INPUT", "draftId must be a UUID.");
     }

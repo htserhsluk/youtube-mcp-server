@@ -16,6 +16,26 @@ import org.junit.jupiter.api.Test;
 
 class ServiceTest {
   @Test
+  void malformedDraftIdsFailBeforeAccountLookup() {
+    var provider = mock(YouTubeProvider.class);
+    var quota = mock(QuotaService.class);
+    var store = mock(DraftStore.class);
+    var service = new CuratorService(provider, quota, store, Clock.systemUTC());
+    for (String id :
+        List.of(
+            "1-1-1-1-1",
+            "0000000+1-0001-0001-0001-000000000001",
+            "00000001-0001-0001-0001-00000000000x")) {
+      assertEquals(
+          "INVALID_INPUT", assertThrows(CuratorException.class, () -> service.commit(id)).code());
+    }
+    verifyNoInteractions(provider, quota, store);
+    var canonical = java.util.UUID.randomUUID();
+    assertEquals(
+        canonical, CuratorService.uuid(canonical.toString().toUpperCase(java.util.Locale.ROOT)));
+  }
+
+  @Test
   void invalidInputsCauseNoProviderOrQuotaCall() {
     var provider = mock(YouTubeProvider.class);
     var quota = mock(QuotaService.class);
