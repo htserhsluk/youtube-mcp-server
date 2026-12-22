@@ -17,7 +17,7 @@ the checkout. Repository-history and dependency-advisory review are separate rel
 [Dedicated YouTube live read](../.github/workflows/scheduled-live.yml) is scheduled for Wednesday
 04:41 UTC. It skips until the repository variable `CURATOR_ENABLE_SCHEDULED_LIVE` is `true`.
 The `youtube-scheduled-read` environment was configured on 4 December 2026 to allow only the
-`main` branch. The opt-in variable and credentials were absent when checked.
+`main` branch. The owner enabled the opt-in variable and installed the dedicated read-only credentials on 9 December. The same job supports manual dispatch from main for verification. Only a successful schedule event counts as scheduled evidence.
 Provision a separate Google Cloud project/client and a
 dedicated test account with a YouTube channel. The account owner must authorize an offline refresh
 grant with exactly `https://www.googleapis.com/auth/youtube.readonly`. Use a fresh grant for the
