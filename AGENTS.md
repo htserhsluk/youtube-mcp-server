@@ -14,9 +14,7 @@ The designated project repository is https://github.com/htserhsluk/youtube-mcp-s
 Keep detailed notes outside this project in ../notes/step <number>.md.
 Canonical skills: .agents/skills/*/SKILL.md.
 
-Completion plan: the owner authorizes future member-invoked GitHub work on the common repository
-they supply. Until a member invokes a named package with its repo/auth context, keep changes local.
-Never infer another person's identity or human review. Read ../plan.md and docs/remediation-status.md
-for the 48 packages. All final gates require actual evidence; no agent may type live approval for a human.
-
-Portable handover: if ../plan.md is absent, read docs/team-plan.md. Client reference PDFs may be privately supplied; read docs/reference/README.md. Never commit the workspace credential JSON.
+Current maintenance is solo under htserhsluk. Use Kulshresth for PRs into main.
+Preserve historical evidence. See docs/team.md for the transition and docs/acceptance-status.md
+for unresolved reviews. Never type the human approval or publish client credentials.
+Read docs/reference/README.md for private source handling.

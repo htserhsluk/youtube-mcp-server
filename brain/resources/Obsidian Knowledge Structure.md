@@ -8,7 +8,7 @@ source_urls: ["client:SDLC_and_Workflow.pdf"]
 ---
 # Obsidian Knowledge Structure
 ## Question and finding
-Use PARA folders, index and append-only operation log. Every ADR and skill cites a relevant distilled note. Preserve sources when refining and validate wikilinks. Human PR reviews are deferred during this local-only build.
+Use PARA folders, index and append-only operation log. Every ADR and skill cites a relevant distilled note. Preserve sources when refining and validate wikilinks. Route changes through pull requests and retain the actual review status.
 ## Implementation consequence
 Use this finding in the linked requirements and the corresponding ADR. Validate behavior with
 synthetic examples and retain failures in docs/defects.md. External documentation is distinguished

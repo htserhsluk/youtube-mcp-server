@@ -1,12 +1,10 @@
 # Handbook amendments — 2026-10-31
 Original PDF remains the authoritative supplied handbook; this versioned companion records
 implementation-specific adjustments without rewriting client requirements.
-1. User-authorized local-only workflow replaces GitHub execution for now. Steps 2 and 5 and
-remote portions of 8, 9, 40 and 46 are deferred. Local backlog IDs and checks are real evidence,
-but are not mislabeled Issues, PRs, peer review or hosted CI.
+1. The initial local-only period ended. Hosted issues, pull requests and CI are now active. See [current acceptance](acceptance-status.md) for outstanding evidence.
 2. Folder is youtube-intelligence-mcp; artifact remains educational-video-curator-mcp.
 3. Installed Java 25 is not substituted for Java 21. Use a verified project-local Java 21 toolchain.
-4. Google Cloud has not been configured. Fixture acceptance proceeds; live stage gates remain pending.
+4. Google Cloud was subsequently configured. [December observations](evidence/live-acceptance-2026-12-04.json) apply to the recorded build only.
 All future algorithm/performance changes require evidence and an ADR before adding them here.
 
 5. Step 31: the regression dataset (20-minute score 1 versus two 11-minute scores .8/.7 under

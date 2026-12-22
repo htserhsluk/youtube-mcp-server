@@ -1,3 +1,5 @@
+> Historical snapshot. See [current acceptance](acceptance-status.md) and [current test evidence](test-results.md).
+
 # Completion-audit remediation — 2026-11-03
 
 The 2 November audit remains a historical record outside the project. This document records code
