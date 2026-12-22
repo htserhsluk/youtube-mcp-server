@@ -146,16 +146,53 @@ def validate(root, rows, final=False, source_dir=None):
     }
 
 
+def render_markdown(rows):
+    """One readable view, with the CSV as the sole source of truth."""
+    lines = [
+        "# Requirements and verification",
+        "",
+        "Generated from [the CSV](traceability.csv) with `python scripts/validate_traceability.py --render`.",
+        "Each issue tracks the work or its verification. The PR links implementation or later evidence.",
+        "A mapped row does not certify acceptance. Check the [gate manifest](acceptance-evidence.json).",
+        "",
+        "| Requirement | Issue | PR | Artifacts and tests | Skill and note | Scope and required gates |",
+        "|---|---|---|---|---|---|",
+    ]
+    from urllib.parse import quote
+    def references(field):
+        result = []
+        for ref in field.split(";"):
+            path, _, method = ref.partition("#")
+            title = method or Path(path).name
+            result.append(f"[{title}](../{quote(path)})")
+        return "<br>".join(result)
+    def link(url):
+        return f"[#{url.rsplit('/', 1)[-1]}]({url})" if url.startswith("https://") else url
+    for row in rows:
+        skill, note = row["skill"], row["brain_note"]
+        sources = references(row["artifact"]) + "<br>" + references(row["test"])
+        knowledge = f"[{skill}](../.agents/skills/{skill}/SKILL.md)<br>[{note}](../brain/resources/{quote(note)}.md)"
+        scope = row["evidence_scope"].replace("|", "&#124;")
+        gates = row["external_gates"].replace(";", ", ")
+        lines.append(f"| {row['requirement']} | {link(row['issue'])} | {link(row['pr'])} | "
+                     f"{sources} | {knowledge} | {row['status']} - {scope}" + (f"<br>{gates}" if gates else "") + " |")
+    return "\n".join(lines) + "\n"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--final", action="store_true")
     parser.add_argument("--source-dir", type=Path, help="Optional directory containing all three private baseline PDFs.")
+    parser.add_argument("--render", action="store_true", help="Refresh the Markdown view from validated CSV")
     args = parser.parse_args()
     with (ROOT / "docs/traceability.csv").open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream)
         if tuple(reader.fieldnames or ()) != FIELDS:
             parser.error("Unexpected traceability CSV header")
-        report = validate(ROOT, list(reader), final=args.final, source_dir=args.source_dir)
+        rows = list(reader)
+        report = validate(ROOT, rows, final=args.final, source_dir=args.source_dir)
+    if args.render and report["status"] == "PASS":
+        (ROOT / "docs/traceability.md").write_text(render_markdown(rows), encoding="utf-8", newline="\n")
     print(json.dumps(report, indent=2))
     return int(report["status"] != "PASS")
 

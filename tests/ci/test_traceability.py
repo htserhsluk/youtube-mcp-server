@@ -1,6 +1,7 @@
 import csv
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,8 +48,24 @@ class TraceabilityTest(unittest.TestCase):
         self.assertIn("UNKNOWN_GATE", errors)
 
     def test_final_requires_issue_pr_and_external_gate_evidence(self):
-        report = validate_traceability.validate(ROOT, self.rows, final=True)
+        # Force a missing gate without depending on the actual release status.
+        parse = validate_traceability.json.loads
+        with patch.object(validate_traceability.json, "loads") as loads:
+            def incomplete(text):
+                data = parse(text)
+                for gate in data.get("gates", []):
+                    if gate["id"] == "LIVE_FR1_FR5":
+                        gate.update(status="PENDING", evidence=[])
+                return data
+            loads.side_effect = incomplete
+            report = validate_traceability.validate(ROOT, self.rows, final=True)
         self.assertEqual(report["status"], "FAIL")
         errors = "\n".join(report["errors"])
         self.assertIn("FR-5:", errors)
         self.assertIn("LIVE_FR1_FR5", errors)
+
+    def test_readable_matrix_matches_csv(self):
+        self.assertEqual(
+            (ROOT / "docs/traceability.md").read_text(encoding="utf-8"),
+            validate_traceability.render_markdown(self.rows),
+        )

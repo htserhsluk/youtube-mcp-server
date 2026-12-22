@@ -1,5 +1,6 @@
 """Validate actual local links, required note metadata, skills and traceability paths."""
 from pathlib import Path
+from urllib.parse import unquote
 import re, json, sys
 ROOT=Path(__file__).resolve().parents[1]
 errors=[]
@@ -37,6 +38,6 @@ for p in (ROOT/'docs/adr').glob('*.md'):
     if not citations or any(t not in titles for t in citations):errors.append(f'ADR missing valid citation: {p.name}')
 for p in [*notes,*list((ROOT/'docs').rglob('*.md'))]:
     for target in re.findall(r'\]\(([^)]+)\)',p.read_text(encoding='utf-8')):
-        if '://' not in target and not target.startswith('#') and not (p.parent/target.split('#')[0]).exists():errors.append(f'{p.name}: broken relative link {target}')
+        if '://' not in target and not target.startswith('#') and not (p.parent/unquote(target.split('#')[0])).exists():errors.append(f'{p.name}: broken relative link {target}')
 print(json.dumps({'status':'FAIL' if errors else 'PASS','notes':len(notes),'researchNotes':sum('type: research' in p.read_text(encoding='utf-8') for p in notes),'skills':5,'errors':errors},indent=2))
 sys.exit(bool(errors))
