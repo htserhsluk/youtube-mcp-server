@@ -4,6 +4,8 @@ The Java 21 server provides YouTube discovery, recommendations, engagement analy
 playlist planning over MCP stdio. The fixture mode uses synthetic data and connects to a local
 PostgreSQL database. See [MCP API](docs/mcp-api.md) for tools and response contracts.
 
+See the [fixture prerelease guide](docs/portfolio-release.md) for the verification steps and a code walkthrough.
+
 ## Run the fixture server on Windows
 
 Install JDK 21, Docker Desktop with Linux containers, and Python 3. Set JAVA_HOME to the JDK 21
@@ -45,7 +47,7 @@ Live credentials require Windows. Public HTTP, watch history and transcript scra
 
 - [Architecture](docs/architecture.md), [decisions](docs/adr/) and [requirements](docs/traceability.md)
 - [Executed tests](docs/test-results.md), [skill evaluations](docs/skill-evaluations.md) and [CI](docs/ci-local.md)
-- [Current acceptance](docs/acceptance-status.md), [maintenance](docs/team.md) and [unreleased changes](CHANGELOG.md)
+- [Current acceptance](docs/acceptance-status.md), [maintenance](docs/team.md) and [changelog](CHANGELOG.md)
 
 Ordinary PR checks use synthetic fixtures. A separate main-only workflow checks one read with
 dedicated authorization. Run `python scripts/release_gate.py --final` after local packaging
