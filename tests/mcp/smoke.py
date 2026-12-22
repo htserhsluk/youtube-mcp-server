@@ -2,7 +2,7 @@
 import json, os, queue, subprocess, threading, time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
-def smoke(command=None):
+def smoke(command=None, timeout=45):
     jdk=next((ROOT/'.tools').glob('jdk-21*'),None)
     java=str(jdk/'bin/java.exe') if jdk else str(Path(os.environ['JAVA_HOME'])/'bin'/('java.exe' if os.name=='nt' else 'java'))
     env=dict(os.environ, CURATOR_MODE='fixture')
@@ -14,15 +14,19 @@ def smoke(command=None):
     process=subprocess.Popen(launch,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,encoding='utf-8',env=env,cwd=ROOT)
     def stdout():
         for line in process.stdout: events.put(line)
+        events.put(None)
     def diagnostics():
         for line in process.stderr: stderr.append(line)
-    threading.Thread(target=stdout,daemon=True).start();threading.Thread(target=diagnostics,daemon=True).start()
+    readers=[threading.Thread(target=fn,daemon=True) for fn in (stdout,diagnostics)]
+    for thread in readers: thread.start()
     def send(data): process.stdin.write(json.dumps(data)+'\n');process.stdin.flush()
     def request(i,method,params):
         send({'jsonrpc':'2.0','id':i,'method':method,'params':params})
-        until=time.monotonic()+45
+        until=time.monotonic()+timeout
         while time.monotonic()<until:
-            line=events.get(timeout=max(.1,until-time.monotonic()))
+            try: line=events.get(timeout=max(.1,until-time.monotonic()))
+            except queue.Empty: raise TimeoutError(method) from None
+            if line is None: raise RuntimeError("MCP server exited during "+method)
             result=json.loads(line)  # any non-protocol stdout is a failing test
             if result.get('id')==i:
                 if 'error' in result: raise AssertionError(result['error'])
@@ -47,9 +51,14 @@ def smoke(command=None):
         (ROOT/'target/smoke-stderr.txt').write_text(safe,encoding='utf-8')
         raise
     finally:
-        process.stdin.close()
+        try: process.stdin.close()
+        except BrokenPipeError: pass
+        if process.poll() is None: process.terminate()
         try: process.wait(timeout=5)
-        except subprocess.TimeoutExpired: process.terminate();process.wait(timeout=5)
+        except subprocess.TimeoutExpired: process.kill();process.wait(timeout=5)
+        for thread in readers: thread.join(timeout=2)
+        process.stdout.close()
+        process.stderr.close()
 if __name__=='__main__':
     result=smoke(); (ROOT/'target/evidence').mkdir(parents=True,exist_ok=True)
     (ROOT/'target/evidence/smoke.json').write_text(json.dumps(result,indent=2))
