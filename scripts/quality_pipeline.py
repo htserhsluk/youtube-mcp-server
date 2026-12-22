@@ -3,7 +3,9 @@ from pathlib import Path
 import datetime,json,subprocess,sys
 from package_release import candidate_manifest, fingerprint
 R=Path(__file__).resolve().parents[1]
-def maven(*goals):
+def maven(*goals, platform=sys.platform):
+ if platform != 'win32':
+  return ['bash','mvnw','--batch-mode',*goals]
  script=str(R/'scripts/build.ps1').replace("'","''")
  args=','.join("'"+g+"'" for g in goals)
  return ['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-Command',f"& '{script}' -Goals @({args})"]
@@ -15,7 +17,8 @@ steps=[('build',maven('clean','package','-DskipTests')),
  ('documentation',[sys.executable,'scripts/validate_docs.py']),
  ('traceability',[sys.executable,'scripts/validate_traceability.py']),
  ('skillSchema',[sys.executable,'scripts/validate_skills.py']),
- ('secretScan',[str(R/'.tools/gitleaks/gitleaks.exe'),'dir','.', '--config','.gitleaks.toml','--redact','--no-banner','--report-format','json','--report-path','target/evidence/gitleaks.json']),
+ ('literalCredentials',[sys.executable,'scripts/scan_secrets.py']),
+ ('secretScan',[str(R/'.tools/gitleaks/gitleaks.exe') if sys.platform=='win32' else 'gitleaks','dir','.', '--config','.gitleaks.toml','--redact','--no-banner','--report-format','json','--report-path','target/evidence/gitleaks.json']),
  ('startServerAndReadOnlyTool',[sys.executable,'tests/mcp/smoke.py'])]
 def pipeline(run,items=steps):
  report={'timestamp':datetime.datetime.now(datetime.timezone.utc).isoformat(),'mode':'fixture','overall':'FAIL',**{name:'NOT_RUN' for name,_ in items}}

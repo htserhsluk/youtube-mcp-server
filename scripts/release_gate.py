@@ -7,6 +7,7 @@ import json
 from pathlib import Path, PurePosixPath
 
 from maven_test_totals import complete
+from quality_pipeline import steps
 from package_release import candidate_manifest, fingerprint
 from validate_traceability import project_file, validate
 
@@ -15,6 +16,39 @@ QUALITY_REPORT = "target/evidence/local-check.json"
 PACKAGE_REPORT = "target/evidence/package-check.json"
 DEPENDENCY_REPORT = "target/evidence/dependency-audit.json"
 DEPENDENCY_INPUTS = ("pom.xml", "src/main/resources/application.yml")
+
+
+LOCAL = {"LOCAL_TESTS", "LOCAL_QUALITY", "DEPENDENCIES", "PACKAGE"}
+EXTERNAL = {
+    "STAGE1_SKILLS", "STAGE2_SKILLS", "STAGE3_SKILLS", "STAGE4_SKILLS",
+    "GOOGLE_LIFECYCLE", "LIVE_FR1_FR5", "HOST_DEMO", "INDEPENDENT_MACHINE",
+    "HUMAN_REVIEW", "GITHUB_CONTROLS", "TEAM_AUTHORSHIP", "FIXTURE_CI",
+    "SCHEDULED_LIVE", "TRACEABILITY_COMPLETE", "POLICY_REVIEW", "RELEASE_SIGNOFF",
+}
+
+
+def manifest_errors(manifest):
+    if not isinstance(manifest, dict) or manifest.get("schemaVersion") != 1:
+        return ["Unsupported acceptance manifest"]
+    gates = manifest.get("gates")
+    if not isinstance(gates, list):
+        return ["Missing gate list"]
+    seen = set()
+    for item in gates:
+        if not isinstance(item, dict) or not isinstance(item.get("id"), str):
+            return ["Malformed gate"]
+        key = item["id"]
+        if key in seen or key not in LOCAL | EXTERNAL:
+            return [f"Duplicate or unknown gate {key}"]
+        seen.add(key)
+        if item.get("kind") != ("local" if key in LOCAL else "external"):
+            return [f"{key} has incorrect scope"]
+        evidence = item.get("evidence")
+        if (not isinstance(evidence, list) or
+                any(not isinstance(ref, str) or not ref.strip() for ref in evidence)
+                or not isinstance(item.get("status"), str)):
+            return [f"{key} has malformed status or evidence"]
+    return [f"Missing gate {key}" for key in sorted((LOCAL | EXTERNAL) - seen)]
 
 
 def read_report(path):
@@ -26,6 +60,10 @@ def local_evidence_error(root, gate_id, report, candidate, quality):
         if (report.get("candidateSha256") != fingerprint(candidate)
                 or report.get("overall") != "PASS" or report.get("mode") != "fixture"):
             return "fixture report does not match the current candidate"
+        if gate_id == "LOCAL_QUALITY":
+            for phase, _ in steps:
+                if report.get(phase) != "PASS":
+                    return f"{phase} has no passing result"
         if gate_id == "LOCAL_TESTS" and not (
             report.get("tests") == report.get("testReportCompleteness") == "PASS"
             and complete(report.get("testTotals", {}))
@@ -51,7 +89,9 @@ def local_evidence_error(root, gate_id, report, candidate, quality):
 
 def inspect(root, final):
     manifest = read_report(root / "docs/acceptance-evidence.json")
-    missing = []
+    missing = manifest_errors(manifest)
+    if missing:
+        return missing
     try:
         candidate = candidate_manifest(root)
     except (OSError, ValueError) as error:
