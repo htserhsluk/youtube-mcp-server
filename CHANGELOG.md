@@ -1,8 +1,14 @@
 # Changelog
 
-## Unreleased
+## v0.1.0-fixture.1
 
-Changes are grouped by behavior. The review archive is not a tagged release.
+The [solo portfolio prerelease](docs/portfolio-release.md) covers the synthetic demo.
+The academic audit and public live deployment remain separate.
+
+- [PR 33](https://github.com/htserhsluk/youtube-mcp-server/pull/33) added maintainer-reviewed ranking cases,
+  rejected incomplete quality reports and verified the Linux package on Windows.
+
+### Included project history
 
 - [PRs 7 through 11](https://github.com/htserhsluk/youtube-mcp-server/pull/11) introduced parsing and ranking, provider contracts,
   quota reservations, protected Google authorization and official API access.

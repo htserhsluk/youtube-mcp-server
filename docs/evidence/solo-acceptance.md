@@ -39,3 +39,18 @@ and no searches. Its event type was workflow_dispatch. Cron evidence remains sep
 The local archive for 354f753 passed 213 file checks and the extracted launcher smoke test.
 A redacted Gitleaks history scan of origin/main through 5c3b5f7 reported no findings.
 These observations do not supply historical stage signoff, independent authorship or policy approval.
+
+## Cross-machine fixture reproduction
+
+[PR 33](https://github.com/htserhsluk/youtube-mcp-server/pull/33) at d619c27
+merged with an identical file tree at acb924e.
+[Linux](https://github.com/htserhsluk/youtube-mcp-server/actions/runs/51154224819/job/157982458644)
+passed 60 unit, 32 integration and 26 offline tests and exercised a packaged read.
+[Windows](https://github.com/htserhsluk/youtube-mcp-server/actions/runs/51154224819/job/157983649491)
+passed 60 unit tests on its own checkout and started both its own build and the Linux
+archive against native PostgreSQL. The archive matched the producer SHA-256
+`d4044e4da50e7ba267bda86567d64d3e3b4a6afdfe707c5bf8a696d5f8482b5b`.
+Windows verified 219 files and completed a read-only MCP call from extraction.
+This demonstrates automated portability. The original three-person reproduction
+requirement remains open. The [regression list](../defects.md) tracks original
+observations separately from these reruns.
