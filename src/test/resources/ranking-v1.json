@@ -1,0 +1,54 @@
+[
+  {
+    "seed": "discrete convolution",
+    "titles": [
+      "banana cooking recipe",
+      "discrete convolution tutorial",
+      "celebrity daily vlog",
+      "discrete convolution worked examples"
+    ],
+    "relevant": [
+      "B",
+      "D"
+    ]
+  },
+  {
+    "seed": "linear algebra matrices",
+    "titles": [
+      "linear algebra matrices exercises",
+      "celebrity daily vlog",
+      "linear algebra matrices introduction",
+      "banana cooking recipe"
+    ],
+    "relevant": [
+      "A",
+      "C"
+    ]
+  },
+  {
+    "seed": "binary search algorithm",
+    "titles": [
+      "binary search algorithm implementation",
+      "banana cooking recipe",
+      "celebrity daily vlog",
+      "binary search algorithm complexity"
+    ],
+    "relevant": [
+      "A",
+      "D"
+    ]
+  },
+  {
+    "seed": "electric circuits voltage",
+    "titles": [
+      "celebrity daily vlog",
+      "electric circuits voltage fundamentals",
+      "electric circuits voltage exercises",
+      "banana cooking recipe"
+    ],
+    "relevant": [
+      "B",
+      "C"
+    ]
+  }
+]

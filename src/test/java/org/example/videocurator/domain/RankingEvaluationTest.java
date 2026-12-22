@@ -3,6 +3,7 @@ package org.example.videocurator.domain;
 import static org.example.videocurator.domain.Models.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
@@ -12,47 +13,39 @@ class RankingEvaluationTest {
     return new Video(id, text, "", "UC0000000000000000000000", "27", List.of(), 600, "en");
   }
 
+  private record Example(String seed, List<String> titles, Set<String> relevant) {}
+
   @Test
   void labeledPrecisionAndRepresentativeTiming() throws Exception {
-    String[][] cases = {
-      {
-        "discrete convolution",
-        "discrete convolution worked examples",
-        "discrete convolution tutorial"
-      },
-      {
-        "linear algebra matrices",
-        "linear algebra matrices exercises",
-        "linear algebra matrices introduction"
-      },
-      {
-        "binary search algorithm",
-        "binary search algorithm implementation",
-        "binary search algorithm complexity"
-      },
-      {
-        "electric circuits voltage",
-        "electric circuits voltage exercises",
-        "electric circuits voltage fundamentals"
-      }
-    };
+    Example[] cases;
+    try (var input = getClass().getResourceAsStream("/ranking-v1.json")) {
+      assertNotNull(input);
+      cases = new ObjectMapper().readValue(input, Example[].class);
+    }
+    assertEquals(4, cases.length);
     double precision = 0;
-    long started = System.nanoTime();
     for (var c : cases) {
-      var seed = video("SEED0000001", c[0]);
-      var ranked =
-          Ranking.videos(
-              seed,
-              List.of(
-                  video("RELEVANT001", c[1]),
-                  video("RELEVANT002", c[2]),
-                  video("DISTRACT001", "celebrity daily vlog"),
-                  video("DISTRACT002", "banana cooking recipe")),
-              2);
-      precision += ranked.stream().filter(v -> v.video().id().startsWith("RELEVANT")).count() / 2.0;
+      assertEquals(4, new HashSet<>(c.titles()).size());
+      assertEquals(4, c.titles().size());
+      assertEquals(2, c.relevant().size());
+      var candidates = new ArrayList<Video>();
+      var relevantIds = new HashSet<String>();
+      for (int i = 0; i < c.titles().size(); i++) {
+        String label = String.valueOf((char) ('A' + i));
+        var item = video("CANDIDATE0" + label, c.titles().get(i));
+        candidates.add(item);
+        if (c.relevant().contains(label)) relevantIds.add(item.id());
+      }
+      assertEquals(2, relevantIds.size());
+      var ranked = Ranking.videos(video("SEED0000001", c.seed()), candidates, 2);
+      assertEquals(2, ranked.size());
+      precision +=
+          ranked.stream().map(v -> v.video().id()).distinct().filter(relevantIds::contains).count()
+              / 2.0;
     }
     precision /= cases.length;
     assertEquals(1.0, precision);
+    long started = System.nanoTime();
     var fifty = new ArrayList<Video>();
     for (int i = 0; i < 50; i++)
       fifty.add(
@@ -71,6 +64,6 @@ class RankingEvaluationTest {
             + precision
             + ",\"labeledCases\":4,\"candidateLimit\":50,\"iterations\":100,\"elapsedMillis\":"
             + millis
-            + ",\"labels\":\"synthetic author labels; human relevance review required\"}");
+            + ",\"labels\":\"ranking-v1.json, synthetic titles independently labelled by maintainer\"}");
   }
 }
