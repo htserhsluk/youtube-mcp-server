@@ -2,6 +2,24 @@
 import json, os, queue, subprocess, threading, time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
+
+def check_catalog(request, resources):
+    expected = {"youtube-intelligence://" + key for key in
+                ("about", "limitations", "ranking-method", "quota-policy", "playlist-policy")}
+    if len(resources) != len(expected) or {r["uri"] for r in resources} != expected:
+        raise AssertionError("Unexpected resource catalog")
+    for i, uri in enumerate(sorted(expected), start=5):
+        contents = request(i, "resources/read", {"uri": uri}).get("contents", [])
+        if not contents or contents[0].get("uri") != uri or not contents[0].get("text", "").strip():
+            raise AssertionError("Missing or mismatched resource")
+    name = "video_to_playlist_guidance"
+    prompts = request(10, "prompts/list", {})["prompts"]
+    if [p["name"] for p in prompts] != [name]:
+        raise AssertionError("Unexpected prompt catalog")
+    messages = request(11, "prompts/get", {"name": name, "arguments": {}})["messages"]
+    if not messages or "human CLI approval" not in messages[0]["content"].get("text", ""):
+        raise AssertionError("Missing approval instruction in playlist prompt")
+
 def smoke(command=None, timeout=45):
     jdk=next((ROOT/'.tools').glob('jdk-21*'),None)
     java=str(jdk/'bin/java.exe') if jdk else str(Path(os.environ['JAVA_HOME'])/'bin'/('java.exe' if os.name=='nt' else 'java'))
@@ -38,14 +56,14 @@ def smoke(command=None, timeout=45):
         tools=request(2,'tools/list',{})
         assert 'get_quota_status' in [t['name'] for t in tools['tools']]
         resources=request(3,'resources/list',{})
-        assert len(resources['resources'])==5
+        check_catalog(request, resources['resources'])
         result=request(4,'tools/call',{'name':'get_quota_status','arguments':{}})
         assert not result.get('isError'), result
         data=json.loads(result['content'][0]['text'])
         assert data['status']=='ok' and data['fixture'] is True
         process.stdin.close()
         assert process.wait(timeout=8)==0, 'MCP server did not exit successfully after stdin EOF'
-        return {'status':'PASS','startServer':'PASS','initialize':'PASS','readOnlyTool':'PASS','protocolVersion':init['protocolVersion'],'tools':[t['name'] for t in tools['tools']],'resources':len(resources['resources']),'fixture':True}
+        return {'status':'PASS','startServer':'PASS','initialize':'PASS','readOnlyTool':'PASS','protocolVersion':init['protocolVersion'],'tools':[t['name'] for t in tools['tools']],'resources':len(resources['resources']),'resourceReads':5,'approvalPrompt':'PASS','fixture':True}
     except Exception:
         safe=''.join(stderr).replace(env.get('DB_PASSWORD','unavailable'),'<redacted>')
         (ROOT/'target/smoke-stderr.txt').write_text(safe,encoding='utf-8')
