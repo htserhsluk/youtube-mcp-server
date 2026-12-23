@@ -4,6 +4,36 @@ The Java 21 server provides YouTube discovery, recommendations, engagement analy
 playlist planning over MCP stdio. The fixture mode uses synthetic data and connects to a local
 PostgreSQL database. See [MCP API](docs/mcp-api.md) for tools and response contracts.
 
+## Try the playlist workflow in one command
+
+On the current main branch, install JDK 21 and start Docker with Linux containers.
+From the repository root, run the command for your shell. The first run downloads Maven,
+dependencies and container images. No Google account, API key or existing database is needed.
+
+| Shell | Command |
+| --- | --- |
+| PowerShell | `.\mvnw.cmd -q -Pdemo clean verify` |
+| Bash | `./mvnw -q -Pdemo clean verify` |
+
+The Java MCP client launches the packaged server over stdio with synthetic videos and
+a disposable PostgreSQL database. It discovers 10 tools, reads 5 resources and retrieves
+the playlist prompt. The walkthrough prints to the terminal and saves to `target/evidence/demo.md`.
+
+1. **Discover** the closest match to a Fourier transforms introduction, then inspect related
+   channels, recommendations and the median runtime of the sample.
+2. **Plan** a private English playlist with a 30-minute target. The two videos total 28:20,
+   leaving 1:40 unfilled.
+3. **Try a write** with only a confirmation flag. The server returns `APPROVAL_REQUIRED`
+   and the database records zero writes in the playlist journal.
+4. **Replay** after the test simulates local approval. Both calls return the same ordered
+   result and the journal stays at three rows, one creation and two additions.
+   The test also checks that an exhausted search budget prevents a new draft.
+
+The demo creates no YouTube playlist. The live workflow requires separate human CLI approval.
+The demo profile runs a focused subset of the full verification suite. On Windows the MCP
+client can log `Process terminated with code 1` when it closes the child process. Check that
+Maven exits successfully and that the fresh walkthrough appears after cleanup.
+
 See the [fixture prerelease guide](docs/portfolio-release.md) for the verification steps and a code walkthrough.
 
 ## Run the fixture server on Windows

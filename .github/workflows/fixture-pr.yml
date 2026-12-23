@@ -55,6 +55,8 @@ jobs:
           "$RUNNER_TEMP/curator-quality/bin/python" -m pip install -r scripts/requirements-quality.txt
       - name: Run fixture build, tests, scans, validation and packaged smoke
         run: '"$RUNNER_TEMP/curator-quality/bin/python" scripts/quality_pipeline.py'
+      - name: Show the verified fixture walkthrough
+        run: cat target/evidence/demo.md >> "$GITHUB_STEP_SUMMARY"
       - name: Package the exact tested tree
         id: package
         run: |
@@ -81,6 +83,7 @@ jobs:
           if-no-files-found: ignore
           path: |
             target/evidence/ci-test-summary.json
+            target/evidence/demo.md
             target/evidence/smoke.json
             target/evidence/local-check.json
             target/evidence/gitleaks.json
