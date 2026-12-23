@@ -49,3 +49,14 @@ and returns INTERNAL_ERROR with an explicit false retry flag. The
 [regressions](../src/test/java/org/example/videocurator/mcp/CuratorToolsTest.java)
 reproduced both defects before the fix and check that the failed serialization
 does not issue a second commit. See [issue 28](https://github.com/htserhsluk/youtube-mcp-server/issues/28).
+
+## Credential save and disconnect
+
+A failed atomic replacement could leave a temporary credential. Logout also
+printed the revocation result only after database cleanup and could return
+success without a known account. [The fix](https://github.com/htserhsluk/youtube-mcp-server/commit/6b99f7b)
+cleans up the individual temporary file and reports the vault result before
+deletion. OAuthLifecycleTest.failedCredentialReplacementRemovesOnlyItsOwnTemporaryFile,
+AdminCliTest.databaseFailureCannotHideRevocationOrClaimSuccessfulCleanup and
+AdminCliTest.unknownAccountCannotBeReportedAsCleanAndFailedRevokeStillDeletesLocalData
+reproduced the three problems before the fix. See [issue 3](https://github.com/htserhsluk/youtube-mcp-server/issues/3).

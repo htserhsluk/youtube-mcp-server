@@ -62,3 +62,16 @@ The [dedicated scheduled client](ci-local.md) uses only youtube.readonly. Its pr
 environment holds a distinct grant. Never give that workflow the interactive token. An
 expired interactive grant requires auth login with the intended client and a server restart.
 See [current verification](evidence/solo-acceptance.md) for scope and limitations.
+
+## Incomplete logout
+
+Check each outcome before retiring a profile. The CLI reports the vault result
+before attempting draft deletion. A successful remote revocation can coexist
+with a failed local cleanup. Exit 1 means at least one step is unconfirmed.
+
+If the account could not be identified or draft deletion failed, stop the
+server. Check database availability and local approval storage permissions.
+Use the interactive `delete-account-data` command with the exact channel ID
+and confirm the deletion locally. Never put the ID or terminal transcript
+in a public issue. If remote revocation was unconfirmed, check the grant
+in Google account settings separately. See the [restore procedure](maintenance.md#restoring-account-data).

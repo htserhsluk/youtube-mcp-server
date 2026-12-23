@@ -43,3 +43,23 @@ The service runs cleanup at startup and hourly; run `admin.ps1 cleanup` before r
 Stop all other writers before recovery. `admin.ps1 -Mode live repair DRAFT_ID` previews the known partial playlist and requires the full REPAIR fingerprint. It checks the remote list is an exact prefix, records that prefix in one transaction and appends only missing items. Confirmations from earlier attempts do not contribute to the repaired result until the remote prefix is read again. A diverged playlist or unknown create ID requires human inspection. Use `resolve DRAFT_ID` to record manual resolution without a YouTube mutation. A crash during repair stays REPAIRING and requires inspection. Never force a state with SQL. New operations require immutable drafts and approval.
 
 On reauthorization restart the MCP process. Old processes reject changed credential generations. Logout removes local credentials even when network revocation fails, and reports the actual outcome. If the vault is unreadable, `delete-account-data CHANNEL_ID` provides an interactive orphan-data removal path. Revoke a still-active grant in Google's account settings if remote revocation was not confirmed. Keep all credentials and raw private account reports outside repository/evidence.
+
+## Restoring account data
+
+The solo maintainer owns the restore and deletion checks. Avoid backing up
+personal drafts, OAuth vaults, approval files and private exports. A database
+snapshot can contain account data even though it cannot by itself restore a
+revoked local approval.
+
+1. Keep the restored database isolated from running MCP and CLI writers.
+   Check the deletion requests and retention cutoff applicable to the snapshot.
+2. Run cleanup and repeat interactive account deletion for any account removed
+   since the snapshot. If that history is unknown, start with a fresh database
+   instead of reconnecting the old snapshot. Never restore approval files
+   alongside database rows.
+3. Confirm deletion before reopening access. Address retained copies and exports
+   separately. Record only the check date, copy type and outcome in the operator
+   log. Escalate copies that cannot be purged within the applicable deadline.
+
+[The restore drill](evidence/solo-gates.md#disconnect-and-restore-drill)
+uses disposable PostgreSQL. It cannot attest to the contents of external backups.
