@@ -118,7 +118,7 @@
         "docs/evidence/solo-acceptance.md",
         "docs/evidence/solo-gates.md"
       ],
-      "remaining": "Native fixture tools, resources, FR-1 through FR-5 and guarded replay passed. Prompt list/get passed over direct stdio. Native prompt actions, full error display checks and independent review remain unverified."
+      "remaining": "Native fixture tools, resources, FR-1 through FR-5 and guarded replay passed. Prompt list/get passed over direct stdio. Ten native fixture refusals verified. Native prompt actions, other error displays and independent review remain unverified."
     },
     {
       "id": "INDEPENDENT_MACHINE",
@@ -154,7 +154,7 @@
         "https://github.com/htserhsluk/youtube-mcp-server/pull/27",
         "docs/evidence/solo-gates.md"
       ],
-      "remaining": "Solo owner retains fixture CI and mandatory PRs. Original independent review condition remains unmet."
+      "remaining": "Solo owner retains fixture CI and mandatory PRs. The historical audit through PR 36 found 17 head approvals with prior technical comments, one without a prior comment and nine unapproved solo merges. Independent review remains unresolved."
     },
     {
       "id": "TEAM_AUTHORSHIP",

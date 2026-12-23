@@ -106,3 +106,47 @@ to wait for human CLI approval and stop on errors. No server code or credential
 change was needed. This verifies the server prompt interface separately from
 native host controls. Full host error presentation and independent review
 remain open. Keep HOST_DEMO pending.
+
+## Fixture error presentation
+
+The registered Codex fixture launcher still uses the 9c5b34c package. During
+the follow-up, each of the ten negative native calls below returned a tool
+error with the fixture flag set, a message and an explicit false retry flag.
+
+| Native input | Result |
+|---|---|
+| Missing video and missing channel, separately | VIDEO_UNAVAILABLE and CHANNEL_UNAVAILABLE |
+| Malformed video, incomplete dates, zero recommendation limit and malformed draft ID | INVALID_INPUT in all four calls |
+| Unsupported custom channel URL | UNSUPPORTED_CHANNEL_URL |
+| Well-formed but absent draft ID | DRAFT_NOT_FOUND |
+| Ambiguous playlist request | NEEDS_CLARIFICATION |
+| Fourier transforms with a one-minute cap and target | NO_FEASIBLE_PLAYLIST |
+
+A valid English free-text request for two hours of Fourier transforms with a
+20-minute cap produced a private, three-item proposal lasting 2420 seconds.
+The shortfall was 4780 seconds. The reread matched the draft ID and fingerprint.
+The draft remained PROPOSED. No approval or write was requested.
+
+The later [server fix](https://github.com/htserhsluk/youtube-mcp-server/commit/c9f310b)
+was checked separately. McpProtocolIT exercises the packaged server with a
+disposable database, including search budget refusal with unchanged draft and
+journal counts. CuratorToolsTest supplies synthetic account, quota and draft
+failures to verify response mapping. These are adapter tests. They do not
+demonstrate the native display of live authorization or rate-limit errors.
+Earlier live observations remain specific to their recorded revisions.
+
+## Review history through PR 36
+
+The GitHub audit covered all 27 merged PRs through
+[PR 36](https://github.com/htserhsluk/youtube-mcp-server/pull/36).
+For PRs 7 through 23, a different account approved the recorded head before
+merge and posted a technical comment before approving. The comments concern
+specific code or checks, including [quota rollback](https://github.com/htserhsluk/youtube-mcp-server/pull/9)
+and [approval storage](https://github.com/htserhsluk/youtube-mcp-server/pull/12).
+GitHub records cannot establish who performed an independent inspection.
+
+[PR 24](https://github.com/htserhsluk/youtube-mcp-server/pull/24) has an approval
+on the head but lacks the earlier substantive comment required by the team.
+PR 27 and PRs 29 through 36 were merged without approval under solo maintenance.
+The historical gap cannot be repaired by posting a later comment. The academic
+review and authorship gates remain open.

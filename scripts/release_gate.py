@@ -81,6 +81,8 @@ def local_evidence_error(root, gate_id, report, candidate, quality):
     elif gate_id == "DEPENDENCIES" and (
         report.get("status") != "PASS" or report.get("service") != "OSV" or report.get("findings") != []
         or not isinstance(report.get("components"), int) or report["components"] < 1
+        or not candidate.get("target/curator.jar")
+        or report.get("jarSha256") != candidate["target/curator.jar"]
         or report.get("inputSha256") != {name: candidate[name] for name in DEPENDENCY_INPUTS}
     ):
         return "passing dependency audit for the current build and transport inputs required"

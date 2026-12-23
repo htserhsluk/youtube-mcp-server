@@ -74,6 +74,13 @@ class McpProtocolIT {
     var content = (TextContent) response.content().getFirst();
     JsonNode envelope = json.readTree(content.text());
     assertEquals(envelope, json.valueToTree(response.structuredContent()));
+    assertTrue(envelope.path("fixture").asBoolean());
+    if (error) {
+      assertEquals("error", envelope.path("status").asText());
+      assertEquals(json.valueToTree(false), envelope.get("retryable"));
+      assertFalse(envelope.has("data"));
+      assertFalse(envelope.path("message").asText().isBlank());
+    }
     evidence.add(Map.of("tool", tool, "arguments", args, "response", envelope));
     return envelope;
   }
@@ -261,12 +268,16 @@ class McpProtocolIT {
     assertEquals(
         result.path("playlistId"),
         call("commit_playlist", Map.of("draftId", id), false).path("data").path("playlistId"));
-    call(
-        "plan_playlist_from_text",
-        Map.of(
-            "requestText",
-            "Make a 2-hour English playlist on Fourier transforms, maximum 20 minutes per video"),
-        false);
+    var textDraft =
+        call(
+            "plan_playlist_from_text",
+            Map.of(
+                "requestText",
+                "Make a 2-hour English playlist on Fourier transforms, maximum 20 minutes per video"),
+            false);
+    assertEquals("private", textDraft.at("/data/proposal/privacy").asText());
+    assertEquals(7200, textDraft.at("/data/proposal/constraints/targetSeconds").asInt());
+    assertEquals(1200, textDraft.at("/data/proposal/constraints/maxVideoSeconds").asInt());
     assertEquals(
         "NEEDS_CLARIFICATION",
         call("plan_playlist_from_text", Map.of("requestText", "Make a playlist"), true)
@@ -287,5 +298,28 @@ class McpProtocolIT {
         call("find_similar_channels", Map.of("channelInput", "@UnknownFixture", "limit", 3), true)
             .path("code")
             .asText());
+
+    // No live quota is involved. Saturate the fixture search ledger only.
+    var journalCount = db.queryForObject("SELECT count(*) FROM write_journal", Long.class);
+    var draftCount = db.queryForObject("SELECT count(*) FROM drafts", Long.class);
+    var day = LocalDate.now(ZoneId.of("America/Los_Angeles"));
+    // Cover a Pacific midnight rollover between seeding the database and calling the server.
+    for (var date : List.of(day, day.plusDays(1))) {
+      db.update(
+          "INSERT INTO quota_buckets(quota_date,bucket,configured_limit,consumed) VALUES (?, 'SEARCH_CALLS', 1, 1) ON CONFLICT (quota_date,bucket) DO UPDATE SET consumed=quota_buckets.configured_limit",
+          date);
+    }
+    assertEquals(
+        "QUOTA_BUDGET_EXCEEDED",
+        call(
+                "plan_playlist_from_text",
+                Map.of(
+                    "requestText",
+                    "Make a 2-hour English playlist on Fourier transforms, maximum 20 minutes per video"),
+                true)
+            .path("code")
+            .asText());
+    assertEquals(journalCount, db.queryForObject("SELECT count(*) FROM write_journal", Long.class));
+    assertEquals(draftCount, db.queryForObject("SELECT count(*) FROM drafts", Long.class));
   }
 }

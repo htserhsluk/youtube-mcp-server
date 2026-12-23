@@ -43,3 +43,11 @@ Video and channel objects include canonical `url`. Proposal `schemaVersion=2` ad
 Commit result: state, draftId, playlistId, playlistUrl (empty in fixture mode), journal, proposedItemCount, proposedTotalSeconds, confirmedItemCount, confirmedTotalSeconds and items[{videoId,url,position,status}]. ATTEMPTED means outcome unknown; NOT_ATTEMPTED means no journaled attempt. Only CREATED plus successful readback establishes complete success. RESOLVED means human reconciliation, not completed creation. Old ambiguous itemCount/totalSeconds summary fields are removed.
 
 Recovery commands are CLI-only: repair requires an existing PARTIAL known playlist and fresh typed fingerprint; resolve records manual resolution. Neither is exposed as a tool. AUTH_PROFILE_CHANGED requires restarting the server after reauthorization. The exact generated input schemas are retained in the protocol evidence, and the daily plan requires export/review in the evaluator host.
+
+## Handling a failed response
+
+A service exception or an unencodable result produces INTERNAL_ERROR with
+`isError=true`, `retryable=false` and no data field. A write might have reached
+the provider before the failure. Use get_playlist_draft with the original draft ID
+and inspect its state and journal. Do not repeat a write to recover a response.
+See [host and protocol checks](evidence/solo-gates.md#fixture-error-presentation).

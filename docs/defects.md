@@ -38,3 +38,14 @@ See [regression tracking](https://github.com/htserhsluk/youtube-mcp-server/issue
 - Terminal drafts had no retention limit: DatabaseIT.retentionRemovesOldTerminalDraftsAndDiagnosticsSurviveRoundtrip.
 - Initial OAuth test encryption seam returned the same byte array that was then wiped; fixed the synthetic protection adapter to return a copy. This was a test defect, not a DPAPI bypass.
 - Docker startup failed on a stale Windows runtime socket; preserved/recreated its run directory, with no volume deletion. Test infrastructure failures are not skipped tests.
+
+## MCP error response regression
+
+An unexpected service exception omitted the retry flag. A result that could not
+be serialized returned plain text instead of the documented JSON error. A missing
+boolean had also passed an assertion through a default value. CuratorTools now
+uses the same JSON tree for text and structured results, drops failed payloads
+and returns INTERNAL_ERROR with an explicit false retry flag. The
+[regressions](../src/test/java/org/example/videocurator/mcp/CuratorToolsTest.java)
+reproduced both defects before the fix and check that the failed serialization
+does not issue a second commit. See [issue 28](https://github.com/htserhsluk/youtube-mcp-server/issues/28).
