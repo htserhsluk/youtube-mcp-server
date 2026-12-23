@@ -32,3 +32,18 @@ reassessment. Never refresh those digests automatically. Check the updated
 inventory, code and transport and seek a patched release before extending
 the decision. The release gate checks the whole JAR digest against the audit.
 Other advisories are assessed separately.
+
+### Reassessment for PR 38
+
+The maintainer accepted the updated Windows Java 21 stdio build at
+[9aafffd](https://github.com/htserhsluk/youtube-mcp-server/commit/9aafffd6afb2ce887db582245754be714f828958).
+Comparing the package against the previously reviewed d39eeb4 build identified
+only AdminCli.class and WindowsTokenVault.class as changed. All library bytes
+and configuration resources matched. The application class scan again found
+no affected matcher or Spring Security references. The prior class digest
+rejected the rebuilt package before reassessment.
+
+The [scope check](../scripts/advisory_scope.py) now accepts only the updated
+runtime digests. The version, advisory, transport and reference checks remain
+unchanged. This decision covers the reviewed runtime only. Independent review
+remains pending.
