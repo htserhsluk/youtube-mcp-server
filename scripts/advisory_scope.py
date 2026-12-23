@@ -6,7 +6,7 @@ PACKAGE = "org.springframework.boot:spring-boot-autoconfigure"
 ADVISORY = "GHSA-qrf8-rpgm-gx6r"
 REVIEWED = {
     "lib": "dec1b34596f06a60ec3e6776479dbbc3429bd9d294df879a0211657f1b4c5699",
-    "classes": "c407d02b00706827a3352fbf200b5c34a98cbdcaebeee920ee663d8d70462fb4",
+    "classes": "5fd1a8bd819fd4db6e9319b6b2e645a606f54d58f20d6f4360a817ba79e7ff28",
 }
 
 

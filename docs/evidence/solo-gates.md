@@ -150,3 +150,20 @@ on the head but lacks the earlier substantive comment required by the team.
 PR 27 and PRs 29 through 36 were merged without approval under solo maintenance.
 The historical gap cannot be repaired by posting a later comment. The academic
 review and authorship gates remain open.
+
+## Disconnect and restore drill
+
+At [6b99f7b](https://github.com/htserhsluk/youtube-mcp-server/commit/6b99f7b)
+the Windows Java 21 fixture run passed 11 OAuth lifecycle tests, 4 CLI tests and
+30 database integration tests. The Google endpoint was a loopback stub.
+No personal grant was revoked. A blocked replacement left the prior destination
+and unrelated temporary file intact and removed this attempt's temporary file.
+The CLI preserved the revocation result when draft cleanup failed, omitted
+the database diagnostic and returned a nonzero result.
+
+The restore drill copied a proposed draft and its unused approval inside
+disposable PostgreSQL, deleted the account and restored the rows. A reopened
+store refused the commit with WRITE_REVIEW_REQUIRED. The provider write count
+did not increase, the write journal remained empty and repeating deletion
+removed the restored draft. This tests a database-only restore. It does not
+prove deletion across external backups or establish independent review.

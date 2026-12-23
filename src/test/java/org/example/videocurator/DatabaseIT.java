@@ -534,6 +534,31 @@ class DatabaseIT {
   }
 
   @Test
+  void restoredDatabaseCannotReauthorizeAnUnspentGrantAfterAccountDeletion() {
+    var draft = plan();
+    store.approve(draft.id(), provider.account(), "APPROVE " + draft.fingerprint());
+    tx.executeWithoutResult(
+        status -> {
+          db.execute("CREATE TEMP TABLE saved_drafts ON COMMIT DROP AS TABLE drafts");
+          db.execute("CREATE TEMP TABLE saved_grants ON COMMIT DROP AS TABLE approvals");
+          assertEquals(1, store.deleteAccount(provider.account()));
+          assertEquals(0, db.queryForObject("SELECT count(*) FROM approvals", Integer.class));
+          db.execute("INSERT INTO drafts SELECT * FROM saved_drafts");
+          db.execute("INSERT INTO approvals SELECT * FROM saved_grants");
+        });
+    var restoredStore = new DraftStore(db, tx, json, clock, local.resolve("approvals"));
+    var restored = new CuratorService(provider, quota, restoredStore, clock);
+    int writes = provider.writes.get();
+    assertEquals(
+        "WRITE_REVIEW_REQUIRED",
+        assertThrows(CuratorException.class, () -> restored.commit(draft.id().toString())).code());
+    assertEquals(writes, provider.writes.get());
+    assertEquals(0, db.queryForObject("SELECT count(*) FROM write_journal", Integer.class));
+    assertEquals(1, restoredStore.deleteAccount(provider.account()));
+    assertEquals(0, db.queryForObject("SELECT count(*) FROM drafts", Integer.class));
+  }
+
+  @Test
   void expiredCleanupAndAccountDeletion() {
     var d = plan();
     db.update("UPDATE drafts SET expires_at=now()-interval '1 minute' WHERE id=?", d.id());
