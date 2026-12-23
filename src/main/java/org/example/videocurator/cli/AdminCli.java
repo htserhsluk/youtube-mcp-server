@@ -51,14 +51,7 @@ public final class AdminCli {
                 System.console()
                     .readLine("Type LOGOUT to revoke authorization and delete local drafts: ")))
           return 1;
-        var outcome = vault.logout();
-        if (account != null) store.deleteAccount(account);
-        System.out.println(outcome);
-        System.out.println(
-            account == null
-                ? "Account unavailable: use delete-account-data <channelId> to remove orphan local drafts."
-                : "Local account drafts removed. Restart any running MCP server.");
-        return "confirmed".equals(outcome.get("remoteRevocation")) ? 0 : 1;
+        return finishLogout(vault.logout(), store, account, System.out);
       }
       if (args.length == 2 && args[0].equals("approve")) {
         requireConsole();
@@ -162,6 +155,28 @@ public final class AdminCli {
       System.err.println(e.code() + ": " + e.getMessage());
       return 1;
     }
+  }
+
+  static int finishLogout(
+      Map<String, Object> outcome, DraftStore store, String account, PrintStream output) {
+    output.println(safe(outcome.toString()));
+    if (account == null) {
+      output.println(
+          "Account unavailable. Use delete-account-data <channelId> to remove orphan local drafts.");
+      return 1;
+    }
+    try {
+      store.deleteAccount(account);
+    } catch (RuntimeException failure) {
+      output.println(
+          "Local draft deletion could not be confirmed. Stop running servers, check the database and local approval storage, then run delete-account-data <channelId>.");
+      return 1;
+    }
+    output.println("Local account drafts removed. Restart any running MCP server.");
+    return "confirmed".equals(outcome.get("remoteRevocation"))
+            && Boolean.TRUE.equals(outcome.get("localCredentialRemoved"))
+        ? 0
+        : 1;
   }
 
   static int reportRepair(Map<String, Object> result, PrintStream output) {

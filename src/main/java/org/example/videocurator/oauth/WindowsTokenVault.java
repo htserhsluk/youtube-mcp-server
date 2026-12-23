@@ -393,8 +393,19 @@ public final class WindowsTokenVault implements TokenVault {
         Arrays.fill(plain, (byte) 0);
       }
       Path temp = Files.createTempFile(file.getParent(), "credential-", ".dpapi");
-      Files.write(temp, encrypted);
-      Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+      try {
+        Files.write(temp, encrypted);
+        Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+      } catch (IOException | RuntimeException failure) {
+        try {
+          Files.deleteIfExists(temp);
+        } catch (IOException | SecurityException cleanup) {
+          throw new CuratorException(
+              "AUTH_SAVE_FAILED",
+              "Protected authorization could not be saved. Check vault permissions and inspect temporary credential files.");
+        }
+        throw failure;
+      }
       pending = null;
       credentialGeneration = null;
       refreshRejected = false;

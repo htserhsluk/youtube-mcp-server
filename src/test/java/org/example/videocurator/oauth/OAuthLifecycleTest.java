@@ -204,6 +204,34 @@ class OAuthLifecycleTest {
   }
 
   @Test
+  void failedCredentialReplacementRemovesOnlyItsOwnTemporaryFile() throws Exception {
+    token();
+    server.stubFor(
+        get(urlPathEqualTo("/channels"))
+            .willReturn(okJson("{\"items\":[{\"id\":\"UC0000000000000000000000\"}]}")));
+    var v =
+        vault(
+            uri -> {
+              var q = query(uri);
+              callback(q.get("redirect_uri") + "?state=" + q.get("state") + "&code=synthetic");
+            });
+    v.login(client());
+    // A nonempty directory cannot be replaced by the credential file on Windows or Linux.
+    Files.createDirectory(file);
+    Files.writeString(file.resolve("keep"), "original");
+    var other = Files.writeString(temp.resolve("credential-other.dpapi"), "unrelated");
+    var failure =
+        assertThrows(CuratorException.class, () -> v.verifyAndSave(mock(Reservation.class)));
+    assertEquals("AUTH_SAVE_FAILED", failure.code());
+    assertEquals("original", Files.readString(file.resolve("keep")));
+    try (var entries = Files.list(temp)) {
+      assertEquals(
+          List.of(other),
+          entries.filter(path -> path.getFileName().toString().startsWith("credential-")).toList());
+    }
+  }
+
+  @Test
   void fullLoopbackPkceExchangeRejectsWrongStateAndPersistsVerifiedAccount() throws Exception {
     token();
     server.stubFor(
