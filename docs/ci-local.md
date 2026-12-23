@@ -58,3 +58,31 @@ and the JAR resources before invoking the extracted PowerShell launcher. A misma
 fails the job. The Windows job also builds and exercises its own checkout. No live
 Google configuration is used. The two job logs identify the producer and consumer.
 A local archive check alone cannot establish that two machines participated.
+
+## Checking an automatic run for TQ-5
+
+Use the [scheduled workflow history](https://github.com/htserhsluk/youtube-mcp-server/actions/workflows/scheduled-live.yml)
+to find the numeric run ID. With a full checkout, recent main history and
+GitHub CLI read access, run the following from the repository root.
+
+    git fetch origin main
+    python scripts/verify_scheduled_read.py RUN_ID
+
+The [verifier](../scripts/verify_scheduled_read.py) reads GitHub metadata and
+step output. It never starts a workflow or contacts YouTube. It requires an
+automatic schedule event on main, successful first attempt, one successful
+dedicated job and exactly one passing probe record with a one-unit budget,
+one general attempt and no search allowance. The absence of writes follows
+from the pinned read-only script. The verifier compares both the tested and
+current committed workflow and probe with the reviewed Git blobs. A code
+change requires inspecting the new files before updating either identifier.
+
+Record the returned summary and run link for [issue 6](https://github.com/htserhsluk/youtube-mcp-server/issues/6)
+while logs are available. Keep raw logs private. The command does not edit
+the acceptance manifest. A manual dispatch, skipped job, rerun or unavailable
+log is insufficient. A failing check leaves the gate pending.
+
+During verification the [manual preflight](https://github.com/htserhsluk/youtube-mcp-server/actions/runs/51088666573)
+had parseable one-read output but was rejected for its trigger. The
+[skipped scheduled event](https://github.com/htserhsluk/youtube-mcp-server/actions/runs/49835221568)
+was rejected for its result. Synthetic success tests cover the verifier only.
