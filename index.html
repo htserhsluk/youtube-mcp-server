@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YouTube MCP Server · Interactive demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#172332;font:15px/1.5 system-ui,sans-serif}main{max-width:1160px;width:92%;margin:0 auto 40px}header,.row,footer{display:flex;align-items:center;gap:12px;justify-content:space-between}header{height:78px;border-bottom:1px solid #17233224}header b{letter-spacing:-.4px;font-size:17px}header i{display:inline-grid;place-items:center;background:var(--ink);color:white;border-radius:11px;width:36px;height:36px;margin-right:8px;font-style:normal}a{color:var(--ink);font-weight:650;text-underline-offset:4px}h1{font-size:clamp(32px,4.5vw,52px);letter-spacing:-.055em;line-height:1.1;margin:9px 0}h2{font-size:21px;letter-spacing:-.6px;margin:0}p{color:#526070;margin:8px 0 20px}small,.label{font: bold 11px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.1px;color:var(--ink)}.label{margin-top:32px}.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(310px,1fr);gap:20px;align-items:start}section{background:white;border:1px solid #18274120;border-radius:20px;overflow:hidden;box-shadow:0 6px 18px #17233206}.pad{padding:23px}button,select,input{font:inherit;color:inherit;max-width:100%;accent-color:var(--ink)}button,select{cursor:pointer;background:white;border:1px solid #ccd4dd;border-radius:10px;font-weight:600;padding:10px 14px}button:hover{filter:brightness(.95)}button:disabled{opacity:.55;cursor:default}.action{background:var(--ink);color:white;border:none;width:100%;padding:14px;margin-top:15px}label{display:block;font-size:13px;font-weight:650;margin:16px 0 6px}select,input{width:100%}.item{padding:13px 0;border-top:1px solid #e3e7ed;font-size:14px}footer{align-items:start;margin-top:24px;color:#536374;font-size:13px}footer span{max-width:830px}footer a{white-space:nowrap}.note{font-size:13px;color:#556273}.pill{border-radius:20px;padding:5px 10px;background:var(--bg);color:var(--ink);font-size:12px;font-weight:650}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.pad{padding:16px}header{font-size:13px;height:66px}header b{font-size:14px}footer{display:block}footer a{display:block;margin-top:10px}.label{margin-top:22px}}
+body{--ink:#5938bc;--bg:#f4f2fb}.cover{width:84px;height:58px;flex-shrink:0;display:grid;place-items:center;color:white;font:italic bold 24px Georgia;border-radius:9px;background:repeating-radial-gradient(ellipse at 8% 105%,transparent 0 6px,#fff3 7px 8px),var(--c)}.video{display:flex;gap:14px;align-items:center}.video div:nth-child(2){flex:1}.video b{display:block}.video span{font-size:12px;color:#62687c}.video .rank{font:bold 17px ui-monospace,monospace;text-align:right;color:var(--ink)}.choices{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 20px}.choices button{padding:7px 11px;font-size:13px}.choices .on{background:var(--ink);color:white}#query{padding:12px;border-radius:9px;border:1px solid #b6b7cc;font-size:16px}progress{width:100%;margin:12px 0 20px;accent-color:#7958e4}#time{font-size:33px;letter-spacing:-1px}#budget{margin:10px 0 18px}#results{margin-top:14px}#plan b{display:block}.note{margin-top:5px}details{margin-top:14px;font-size:14px;color:#526070}summary{cursor:pointer} @media(max-width:500px){.cover{width:51px}.video{gap:9px}}
+</style><main><header><b><i>▶</i> YouTube MCP Server</b><a href="https://github.com/htserhsluk/youtube-mcp-server">GitHub ↗</a></header>
+<div class="label">Interactive demo · Sample catalog</div><h1>Build a study playlist</h1><p>Rank sample lessons by topic, then fit the best matches into your study time.</p>
+<div class="grid"><section class="pad"><h2>Find lessons</h2><label for="query">Study topic</label><input id="query" value="Fourier transforms" maxlength="100" autocomplete="off">
+<div class="choices" id="chips"><button>Fourier transforms</button><button>Convolution</button><button>Signal processing</button></div>
+<div class="row"><small>Ranked lessons</small><small>Topic score</small></div><div id="results"></div>
+<details><summary>How are scores calculated?</summary><p>The browser uses the Java project's topic ranking formula. Each title counts twice, alongside tags and description. TF-IDF weights uncommon terms more heavily. Cosine similarity contributes up to 0.55 points. A text query has no tags, duration, category or language to earn other points.</p></details></section>
+<section class="pad"><div class="row"><h2>Your playlist</h2><span class="pill" id="total"></span></div>
+<label for="budget" class="row">Time available <strong id="limit"></strong></label><input id="budget" type="range" min="10" max="90" step="5" value="30">
+<div class="note">Selected runtime</div><strong id="time"></strong><span class="note" id="left"></span><progress id="bar" aria-label="Time used"></progress>
+<div id="plan" aria-live="polite"></div><button id="export" class="action">Download playlist (.txt)</button>
+<p class="note">Sample titles only. Nothing is sent to YouTube.</p></section></div>
+<footer><span>Browser port of the ranking and selection logic using five English sample videos from the repository. Only positive matches are considered, with a 30-minute cap per lesson and up to four lessons. The Java MCP server, PostgreSQL and live OAuth workflow run separately.</span><a href="https://github.com/htserhsluk/youtube-mcp-server/tree/main/src/main/java/org/example/videocurator/domain">Java source ↗</a></footer>
+<script>
+const videos=[{"id":"FIXTURE0001","title":"Fourier transforms introduction","description":"Synthetic mathematics tutorial metadata, not a real video.","channelId":"UC0000000000000000000000","category":"27","tags":["Fourier","math"],"seconds":600,"language":"en"},{"id":"FIXTURE0002","title":"Discrete convolution worked examples","description":"Synthetic Fourier signal processing examples.","channelId":"UC1111111111111111111111","category":"27","tags":["convolution","Fourier"],"seconds":720,"language":"en"},{"id":"FIXTURE0003","title":"Fourier transforms numerical examples","description":"Synthetic math and discrete signals.","channelId":"UC0000000000000000000000","category":"27","tags":["Fourier","math"],"seconds":1100,"language":"en"},{"id":"FIXTURE0004","title":"Signal processing convolution lesson","description":"Synthetic educational metadata.","channelId":"UC1111111111111111111111","category":"27","tags":[],"seconds":1200,"language":"en"},{"id":"FIXTURE0007","title":"Fourier long lecture","description":"Synthetic over-length example.","channelId":"UC0000000000000000000000","category":"27","tags":["Fourier"],"seconds":4000,"language":"en"}],el=id=>document.getElementById(id),q=el('query'),budget=el('budget')
+const stop=new Set('a an the of and to in for with on is'.split(' '))
+function terms(s){
+ const m=new Map()
+ for(const w of s.toLowerCase().split(/[^\p{L}\p{N}]+/u))if(w&&!stop.has(w))m.set(w,(m.get(w)||0)+1)
+ return m
+}
+function rank(query){
+ const docs=[terms(query+' '+query),...videos.map(v=>terms([v.title,v.title,...v.tags,v.description].join(' ')))]
+ for(const m of docs)for(const [word,n] of m)m.set(word,n*(1+Math.log((1+docs.length)/(1+docs.filter(d=>d.has(word)).length))))
+ const norm=m=>Math.hypot(...m.values()),a=docs[0]
+ return videos.map((v,i)=>{
+  const b=docs[i+1],dot=[...a].reduce((s,[k,n])=>s+n*(b.get(k)||0),0)
+  return {...v,i,score:.55*(dot/(norm(a)*norm(b))||0)}
+ }).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id))
+}
+function select(ranked,cap){
+ let used=0,chosen=[],spare=[],gain=0,swap
+ for(const v of ranked){
+  if(v.seconds>1800)continue
+  if(used+v.seconds<=cap&&chosen.length<4){chosen.push(v);used+=v.seconds}else spare.push(v)
+ }
+ if(chosen.length<4)for(const old of chosen)for(const [i,a] of spare.entries())for(const b of spare.slice(i+1)){
+  const improvement=a.score+b.score-old.score
+  if(improvement>gain+1e-12&&used-old.seconds+a.seconds+b.seconds<=cap){gain=improvement;swap={old,a,b}}
+ }
+ if(swap)chosen=ranked.filter(v=>v!==swap.old&&(chosen.includes(v)||v===swap.a||v===swap.b))
+ return chosen
+}
+function clock(n){return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
+let playlist
+function render(){
+ const cap=budget.value*60,ranked=rank(q.value),matches=ranked.filter(v=>v.score>0)
+ playlist=select(matches,cap)
+ const seconds=playlist.reduce((s,v)=>s+v.seconds,0)
+ for(const b of el('chips').children)b.classList.toggle('on',b.textContent===q.value)
+ el('results').innerHTML=ranked.map(v=>'<div class="item video"><div aria-hidden="true" class="cover" style="--c:'+['#4938a3','#006a6b','#ac482c','#304879','#754784'][v.i]+'">'+['∫','∗','Σ','∿','ƒ'][v.i]+'</div><div><b>'+v.title+'</b><span>'+clock(v.seconds)+' · '+(v.seconds>1800?'Over lesson limit':!v.score?'No overlap':playlist.includes(v)?'In playlist':'Outside budget')+'</span></div><div class="rank">'+v.score.toFixed(3)+'</div></div>').join('')
+ el('total').textContent=playlist.length+' selected';el('time').textContent=clock(seconds);el('left').textContent='  / '+budget.value+' min'
+ el('limit').textContent=budget.value+' min';el('bar').max=cap;el('bar').value=seconds
+ el('plan').innerHTML=playlist.map((v,i)=>'<div class="item row"><b>'+(i+1)+'. '+v.title+'</b><span>'+clock(v.seconds)+'</span></div>').join('')||(matches.length?'Increase the time budget or choose a shorter lesson.':'Try a sample topic above to match a lesson.')
+ el('export').disabled=!playlist.length
+}
+el('chips').onclick=e=>{if(e.target.tagName==='BUTTON'){q.value=e.target.textContent;render()}}
+q.oninput=budget.oninput=render
+el('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['Sample study playlist\n'+playlist.map(v=>clock(v.seconds)+'  '+v.title).join('\n')],{type:'text/plain'}));a.download='study-playlist.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+render()
+</script></main></html>
